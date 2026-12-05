@@ -205,12 +205,18 @@
 
     <!-- Barra de Pesquisa e Filtros -->
     <section id="filtersSection" class="macos-card rounded-2xl p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-      <div class="relative lg:col-span-5">
+      <div class="relative sm:col-span-2 lg:col-span-4">
         <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
         </svg>
-        <input type="text" id="searchInput" placeholder="Pesquisar cirurgia, médico, especialidade, material, notas..."
+        <input type="text" id="searchInput" placeholder="Pesquisar cirurgia, médico, hospital, material..."
           class="macos-input w-full pl-10 pr-3 py-2 rounded-xl text-sm" />
+      </div>
+
+      <div class="lg:col-span-2">
+        <select id="filterHospital" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Filtrar por hospital">
+          <option value="">Todos os hospitais</option>
+        </select>
       </div>
 
       <div class="lg:col-span-2">
@@ -225,12 +231,12 @@
         </select>
       </div>
 
-      <div class="lg:col-span-2">
-        <select id="sortSelect" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Ordenar registos">
-          <option value="date-desc">Mais recentes</option>
-          <option value="date-asc">Mais antigos</option>
-          <option value="surgery-asc">Cirurgia (A → Z)</option>
-          <option value="specialty-asc">Especialidade (A → Z)</option>
+      <div class="lg:col-span-1">
+        <select id="sortSelect" class="macos-input w-full px-2.5 py-2 rounded-xl text-xs sm:text-sm" aria-label="Ordenar registos">
+          <option value="date-desc">Recentes</option>
+          <option value="date-asc">Antigos</option>
+          <option value="surgery-asc">Cirurgia A-Z</option>
+          <option value="specialty-asc">Espec. A-Z</option>
         </select>
       </div>
 
@@ -270,10 +276,24 @@
           </div>
 
           <div>
-            <label for="fieldSpecialty" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Especialidade <span class="text-red-500">*</span></label>
-            <input type="text" id="fieldSpecialty" list="specialtySuggestions" placeholder="Ex.: Ortopedia, Cirurgia Geral..." required
+            <label for="fieldHospital" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Hospital / Unidade de Saúde</label>
+            <input type="text" id="fieldHospital" list="hospitalSuggestions" placeholder="Ex.: Hospital da Luz Coimbra, CHUC..."
               class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
-            <datalist id="specialtySuggestions"></datalist>
+            <datalist id="hospitalSuggestions"></datalist>
+          </div>
+
+          <!-- Especialidade com opção "+ Nova especialidade..." -->
+          <div>
+            <label for="fieldSpecialtySelect" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Especialidade <span class="text-red-500">*</span></label>
+            <select id="fieldSpecialtySelect" class="macos-input w-full px-3 py-2 rounded-xl text-sm"></select>
+            <div id="newSpecialtyWrapper" class="hidden mt-2 flex items-center gap-2">
+              <input type="text" id="fieldNewSpecialtyInput" placeholder="Escreva o nome da nova especialidade..."
+                class="macos-input flex-1 px-3 py-2 rounded-xl text-sm border-blue-500" />
+              <button type="button" id="btnConfirmNewSpecialty"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">
+                Guardar
+              </button>
+            </div>
           </div>
 
           <div>
@@ -281,6 +301,12 @@
             <input type="text" id="fieldSurgeon" list="surgeonSuggestions" placeholder="Ex.: Dr. André Martins" required
               class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
             <datalist id="surgeonSuggestions"></datalist>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="fieldSurgery" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Cirurgia / Procedimento <span class="text-red-500">*</span></label>
+            <input type="text" id="fieldSurgery" placeholder="Ex.: Artroplastia Total do Joelho (ATJ)" required
+              class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
           </div>
 
           <div>
@@ -298,21 +324,15 @@
             </datalist>
           </div>
 
-          <div class="sm:col-span-2">
-            <label for="fieldSurgery" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Cirurgia / Procedimento <span class="text-red-500">*</span></label>
-            <input type="text" id="fieldSurgery" placeholder="Ex.: Artroplastia Total do Joelho (ATJ)" required
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
-          </div>
-
-          <div>
-            <label for="fieldPositioning" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Posicionamento & Garrote (opcional)</label>
-            <input type="text" id="fieldPositioning" placeholder="Ex.: Decúbito dorsal, garrote 300 mmHg"
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
-          </div>
-
           <div>
             <label for="fieldDuration" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Duração Estimada (opcional)</label>
             <input type="text" id="fieldDuration" placeholder="Ex.: 90 min / 1h30"
+              class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="fieldPositioning" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Posicionamento & Garrote (opcional)</label>
+            <input type="text" id="fieldPositioning" placeholder="Ex.: Decúbito dorsal, garrote 300 mmHg"
               class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
           </div>
 
@@ -416,7 +436,10 @@
     <div id="detailDialog" class="macos-card w-full max-w-3xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 border-b flex items-start justify-between gap-3" style="border-color: var(--border-color);">
         <div>
-          <span id="detailSpecialty" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400">Especialidade</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="detailSpecialty" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400">Especialidade</span>
+            <span id="detailHospitalBadge" class="hidden px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Hospital</span>
+          </div>
           <h2 id="detailTitle" class="text-lg sm:text-xl font-bold mt-1.5">Título da Cirurgia</h2>
         </div>
         <button type="button" data-close-modal="detailModal" class="no-print macos-subtle w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0 cursor-pointer" aria-label="Fechar">✕</button>
@@ -521,7 +544,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5">
-        <!-- Formulário rápido para adicionar/editar hábitos de um médico -->
         <form id="surgeonHabitForm" class="macos-subtle rounded-2xl p-4 border space-y-3" style="border-color: var(--border-color);">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Adicionar ou Atualizar Perfil de Cirurgião</h3>
@@ -538,6 +560,7 @@
               <label for="habitSurgeonSpecialty" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Especialidade Principal</label>
               <input type="text" id="habitSurgeonSpecialty" list="specialtySuggestions" placeholder="Ex.: Ortopedia"
                 class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
+              <datalist id="specialtySuggestions"></datalist>
             </div>
           </div>
 
@@ -555,7 +578,6 @@
           </div>
         </form>
 
-        <!-- Pesquisa e Lista de Médicos -->
         <div class="space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Perfis Registados</h3>
@@ -596,11 +618,14 @@
        1. CONSTANTES E ESTADO GLOBAL
        ========================================================================== */
     const STORAGE_KEYS = {
-      RECORDS: 'caderno_cirurgico_records_v4',
-      HABITS: 'caderno_cirurgico_habits_v4',
+      RECORDS: 'caderno_cirurgico_records_v5',
+      HABITS: 'caderno_cirurgico_habits_v5',
+      SPECIALTIES: 'caderno_cirurgico_specialties_v5',
       SCRIPT_URL: 'caderno_cirurgico_gas_url_v1',
       THEME: 'caderno_cirurgico_theme_v1'
     };
+
+    const NEW_SPECIALTY_VALUE = '__NOVA_ESPECIALIDADE__';
 
     const DEFAULT_SPECIALTIES = [
       'Ortopedia', 'Cirurgia Geral', 'Urologia', 'Otorrinolaringologia',
@@ -627,6 +652,7 @@
       {
         id: 'REC-DEMO-01',
         dataRegisto: '2026-12-05',
+        hospital: 'Hospital da Luz Coimbra',
         especialidade: 'Ortopedia',
         cirurgiao: 'Dr. André Martins',
         abordagemOuVia: 'Artroscopia',
@@ -653,6 +679,7 @@
       {
         id: 'REC-DEMO-02',
         dataRegisto: '2026-12-04',
+        hospital: 'ULS de Coimbra (HUC)',
         especialidade: 'Cirurgia Geral',
         cirurgiao: 'Dra. Sofia Almeida',
         abordagemOuVia: 'Laparoscopia',
@@ -674,6 +701,7 @@
       {
         id: 'REC-DEMO-03',
         dataRegisto: '2026-12-01',
+        hospital: 'ULS de Coimbra (Covões)',
         especialidade: 'Urologia',
         cirurgiao: 'Dr. Rui Carvalho',
         abordagemOuVia: 'Endoscópica',
@@ -697,6 +725,7 @@
     let state = {
       records: [],
       surgeonHabits: [],
+      specialties: [],
       formPhotos: [],
       scriptUrl: localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '',
       activeDetailId: null,
@@ -761,7 +790,7 @@
     }
 
     /* ==========================================================================
-       3. PERSISTÊNCIA LOCAL, HÁBITOS POR MÉDICO & GOOGLE APPS SCRIPT
+       3. PERSISTÊNCIA LOCAL, ESPECIALIDADES, HÁBITOS & GOOGLE APPS SCRIPT
        ========================================================================== */
     function loadLocalData() {
       try {
@@ -780,10 +809,47 @@
           state.surgeonHabits = [...DEMO_SURGEON_HABITS];
           saveLocalHabits();
         }
+
+        const rawSpecs = localStorage.getItem(STORAGE_KEYS.SPECIALTIES);
+        const savedSpecs = rawSpecs ? JSON.parse(rawSpecs) : [];
+        mergeSpecialtiesList(savedSpecs);
       } catch (e) {
         state.records = [...DEMO_RECORDS];
         state.surgeonHabits = [...DEMO_SURGEON_HABITS];
+        mergeSpecialtiesList([]);
       }
+    }
+
+    function mergeSpecialtiesList(extraList = []) {
+      const set = new Set(DEFAULT_SPECIALTIES);
+      extraList.forEach(s => { if (s && String(s).trim()) set.add(String(s).trim()); });
+      state.records.forEach(r => { if (r.especialidade && r.especialidade.trim()) set.add(r.especialidade.trim()); });
+      state.surgeonHabits.forEach(h => { if (h.especialidade && h.especialidade.trim()) set.add(h.especialidade.trim()); });
+      state.specialties = Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
+      saveLocalSpecialties();
+    }
+
+    function saveLocalSpecialties() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SPECIALTIES, JSON.stringify(state.specialties));
+      } catch (_) {}
+    }
+
+    async function addNewSpecialty(name, syncCloud = true) {
+      const clean = String(name || '').trim();
+      if (!clean) return '';
+
+      const existing = state.specialties.find(s => normalizeKey(s) === normalizeKey(clean));
+      if (existing) return existing;
+
+      state.specialties.push(clean);
+      state.specialties.sort((a, b) => a.localeCompare(b, 'pt'));
+      saveLocalSpecialties();
+
+      if (syncCloud && state.scriptUrl) {
+        callGoogleScript('addSpecialty', clean).catch(() => {});
+      }
+      return clean;
     }
 
     function saveLocalRecords() {
@@ -844,9 +910,7 @@
       if (syncCloud && state.scriptUrl) {
         try {
           await callGoogleScript('upsertHabit', entry);
-        } catch (_) {
-          // Já guardado localmente
-        }
+        } catch (_) {}
       }
     }
 
@@ -954,6 +1018,7 @@
               action,
               record: payload,
               habit: payload,
+              especialidade: typeof payload === 'string' ? payload : payload?.especialidade,
               id: payload?.id || payload,
               cirurgiao: typeof payload === 'string' ? payload : payload?.cirurgiao
             })
@@ -987,6 +1052,7 @@
             state.surgeonHabits = remote.surgeonHabits;
             saveLocalHabits();
           }
+          mergeSpecialtiesList(Array.isArray(remote.specialties) ? remote.specialties : []);
           saveLocalRecords();
           refreshUI();
           if (!silent) showToast('Sincronizado com a Google Drive.', 'success');
@@ -1007,12 +1073,13 @@
         state.records.unshift(recordData);
       }
 
+      await addNewSpecialty(recordData.especialidade, true);
       await upsertSurgeonHabit(recordData.cirurgiao, recordData.especialidade, surgeonHabitsText, true);
 
       saveLocalRecords();
       refreshUI();
       closeModal('formModal');
-      showToast(isEdit ? 'Registo e hábitos atualizados.' : 'Novo registo guardado.', 'success');
+      showToast(isEdit ? 'Registo atualizado.' : 'Novo registo guardado.', 'success');
 
       if (state.scriptUrl) {
         try {
@@ -1078,29 +1145,50 @@
     /* ==========================================================================
        6. PESQUISA, FILTROS & RENDERIZAÇÃO
        ========================================================================== */
+    function renderSpecialtyFormSelect(selectedValue = '') {
+      const select = $('#fieldSpecialtySelect');
+      const sortedSpec = [...state.specialties].sort((a, b) => a.localeCompare(b, 'pt'));
+
+      select.innerHTML =
+        `<option value="">Selecione a especialidade...</option>` +
+        sortedSpec.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('') +
+        `<option value="${NEW_SPECIALTY_VALUE}">+ Nova especialidade...</option>`;
+
+      if (selectedValue) {
+        select.value = selectedValue;
+      }
+      $('#newSpecialtyWrapper').classList.add('hidden');
+      $('#fieldNewSpecialtyInput').value = '';
+    }
+
     function populateFilterOptions() {
-      const specialties = new Set(DEFAULT_SPECIALTIES);
       const surgeons = new Set();
+      const hospitals = new Set();
 
       state.records.forEach(r => {
-        if (r.especialidade) specialties.add(r.especialidade.trim());
         if (r.cirurgiao) surgeons.add(r.cirurgiao.trim());
+        if (r.hospital) hospitals.add(r.hospital.trim());
       });
       state.surgeonHabits.forEach(h => {
-        if (h.especialidade) specialties.add(h.especialidade.trim());
         if (h.cirurgiao) surgeons.add(h.cirurgiao.trim());
       });
 
-      const sortedSpec = Array.from(specialties).sort((a, b) => a.localeCompare(b, 'pt'));
+      const sortedSpec = [...state.specialties].sort((a, b) => a.localeCompare(b, 'pt'));
       const sortedSurg = Array.from(surgeons).sort((a, b) => a.localeCompare(b, 'pt'));
+      const sortedHosp = Array.from(hospitals).sort((a, b) => a.localeCompare(b, 'pt'));
 
       $('#specialtySuggestions').innerHTML = sortedSpec.map(s => `<option value="${escapeHTML(s)}">`).join('');
       $('#surgeonSuggestions').innerHTML = sortedSurg.map(s => `<option value="${escapeHTML(s)}">`).join('');
+      $('#hospitalSuggestions').innerHTML = sortedHosp.map(h => `<option value="${escapeHTML(h)}">`).join('');
 
-      const usedSpecs = Array.from(new Set(state.records.map(r => r.especialidade).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt'));
+      const curHosp = $('#filterHospital').value;
+      $('#filterHospital').innerHTML = `<option value="">Todos os hospitais</option>` +
+        sortedHosp.map(h => `<option value="${escapeHTML(h)}">${escapeHTML(h)}</option>`).join('');
+      $('#filterHospital').value = curHosp;
+
       const curSpec = $('#filterSpecialty').value;
       $('#filterSpecialty').innerHTML = `<option value="">Todas as especialidades</option>` +
-        usedSpecs.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+        sortedSpec.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
       $('#filterSpecialty').value = curSpec;
 
       const curSurg = $('#filterSurgeon').value;
@@ -1111,18 +1199,20 @@
 
     function getFilteredRecords() {
       const q = $('#searchInput').value.trim().toLowerCase();
+      const hosp = $('#filterHospital').value;
       const spec = $('#filterSpecialty').value;
       const surg = $('#filterSurgeon').value;
       const sort = $('#sortSelect').value;
 
       const filtered = state.records.filter(r => {
+        if (hosp && (r.hospital || '') !== hosp) return false;
         if (spec && r.especialidade !== spec) return false;
         if (surg && r.cirurgiao !== surg) return false;
         if (q) {
           const matStr = (r.materiais || []).map(m => `${m.nome} ${m.nota}`).join(' ');
           const habitObj = findSurgeonHabit(r.cirurgiao);
           const hay = [
-            r.cirurgia, r.especialidade, r.cirurgiao, r.abordagemOuVia,
+            r.cirurgia, r.especialidade, r.cirurgiao, r.hospital, r.abordagemOuVia,
             r.posicionamento, r.duracao, matStr, r.resumoCirurgia, r.notas, r.tags,
             habitObj ? habitObj.habitos : ''
           ].join(' ').toLowerCase();
@@ -1176,6 +1266,14 @@
               </div>
 
               <h3 class="text-base font-bold mt-2.5 leading-snug">${escapeHTML(r.cirurgia)}</h3>
+
+              ${r.hospital ? `
+                <div class="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+                  </svg>
+                  <span>${escapeHTML(r.hospital)}</span>
+                </div>` : ''}
 
               <div class="flex flex-wrap items-center justify-between gap-1.5 mt-1.5">
                 <div class="flex items-center gap-1.5 text-xs sm:text-sm" style="color: var(--text-secondary);">
@@ -1268,7 +1366,8 @@
         $('#formModalTitle').textContent = isDuplicate ? 'Duplicar Registo Cirúrgico' : 'Editar Registo Cirúrgico';
         $('#fieldId').value = isDuplicate ? '' : record.id;
         $('#fieldDate').value = isDuplicate ? todayISO() : (record.dataRegisto || todayISO());
-        $('#fieldSpecialty').value = record.especialidade || '';
+        $('#fieldHospital').value = record.hospital || '';
+        renderSpecialtyFormSelect(record.especialidade || '');
         $('#fieldSurgeon').value = record.cirurgiao || '';
         $('#fieldApproach').value = record.abordagemOuVia || '';
         $('#fieldSurgery').value = record.cirurgia || '';
@@ -1291,6 +1390,8 @@
         $('#formModalTitle').textContent = 'Novo Registo Cirúrgico';
         $('#fieldId').value = '';
         $('#fieldDate').value = todayISO();
+        $('#fieldHospital').value = '';
+        renderSpecialtyFormSelect('');
         $('#fieldSurgeonHabits').value = '';
         $('#surgeonHabitStatus').textContent = '';
         renderFormPhotos();
@@ -1298,7 +1399,7 @@
       }
 
       openModal('formModal');
-      setTimeout(() => $('#fieldSpecialty').focus(), 40);
+      setTimeout(() => $('#fieldHospital').focus(), 40);
     }
 
     function openDetailModal(id) {
@@ -1307,6 +1408,15 @@
       state.activeDetailId = id;
 
       $('#detailSpecialty').textContent = r.especialidade;
+      const hospBadge = $('#detailHospitalBadge');
+      if (r.hospital) {
+        hospBadge.textContent = r.hospital;
+        hospBadge.classList.remove('hidden');
+        hospBadge.classList.add('inline-block');
+      } else {
+        hospBadge.classList.add('hidden');
+        hospBadge.classList.remove('inline-block');
+      }
       $('#detailTitle').textContent = r.cirurgia;
 
       const surgeonHabit = findSurgeonHabit(r.cirurgiao);
@@ -1359,6 +1469,7 @@
 
       $('#detailBody').innerHTML = `
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm" style="color: var(--text-secondary);">
+          ${r.hospital ? `<div><strong>Hospital:</strong> ${escapeHTML(r.hospital)}</div>` : ''}
           <div><strong>Cirurgião:</strong> ${escapeHTML(r.cirurgiao)}</div>
           <div><strong>Data:</strong> ${formatDatePT(r.dataRegisto)}</div>
           ${r.abordagemOuVia ? `<div><strong>Abordagem/Via:</strong> ${escapeHTML(r.abordagemOuVia)}</div>` : ''}
@@ -1484,7 +1595,8 @@
       const backup = {
         exportedAt: new Date().toISOString(),
         records: state.records,
-        surgeonHabits: state.surgeonHabits
+        surgeonHabits: state.surgeonHabits,
+        specialties: state.specialties
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       downloadBlob(blob, `caderno-cirurgico-${todayISO()}.json`);
@@ -1492,12 +1604,12 @@
     }
 
     function exportCSV() {
-      const headers = ['ID', 'Data', 'Especialidade', 'Cirurgiao', 'Habitos_Gerais_Cirurgiao', 'Cirurgia', 'Abordagem', 'Posicionamento', 'Duracao', 'Materiais', 'Resumo', 'Notas_Especificas', 'Tags'];
+      const headers = ['ID', 'Data', 'Hospital', 'Especialidade', 'Cirurgiao', 'Habitos_Gerais_Cirurgiao', 'Cirurgia', 'Abordagem', 'Posicionamento', 'Duracao', 'Materiais', 'Resumo', 'Notas_Especificas', 'Tags'];
       const rows = state.records.map(r => {
         const matStr = (r.materiais || []).map(m => `${m.nome} (x${m.qtd}${m.nota ? ' - ' + m.nota : ''})`).join('; ');
         const habitObj = findSurgeonHabit(r.cirurgiao);
         return [
-          r.id, r.dataRegisto, r.especialidade, r.cirurgiao,
+          r.id, r.dataRegisto, r.hospital, r.especialidade, r.cirurgiao,
           habitObj ? habitObj.habitos : '',
           r.cirurgia, r.abordagemOuVia, r.posicionamento, r.duracao, matStr, r.resumoCirurgia, r.notas, r.tags
         ]
@@ -1549,15 +1661,48 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(renderCards, 160);
       });
+      $('#filterHospital').addEventListener('change', renderCards);
       $('#filterSpecialty').addEventListener('change', renderCards);
       $('#filterSurgeon').addEventListener('change', renderCards);
       $('#sortSelect').addEventListener('change', renderCards);
       $('#btnClearFilters').addEventListener('click', () => {
         $('#searchInput').value = '';
+        $('#filterHospital').value = '';
         $('#filterSpecialty').value = '';
         $('#filterSurgeon').value = '';
         $('#sortSelect').value = 'date-desc';
         renderCards();
+      });
+
+      // Gestão da seleção e criação de "+ Nova especialidade..."
+      $('#fieldSpecialtySelect').addEventListener('change', (e) => {
+        if (e.target.value === NEW_SPECIALTY_VALUE) {
+          $('#newSpecialtyWrapper').classList.remove('hidden');
+          $('#fieldNewSpecialtyInput').focus();
+        } else {
+          $('#newSpecialtyWrapper').classList.add('hidden');
+        }
+      });
+
+      async function handleCreateNewSpecialty() {
+        const raw = $('#fieldNewSpecialtyInput').value.trim();
+        if (!raw) {
+          showToast('Escreva o nome da nova especialidade.', 'error');
+          $('#fieldNewSpecialtyInput').focus();
+          return;
+        }
+        const savedSpec = await addNewSpecialty(raw, true);
+        renderSpecialtyFormSelect(savedSpec);
+        populateFilterOptions();
+        showToast(`Especialidade "${savedSpec}" guardada na base de dados.`, 'success');
+      }
+
+      $('#btnConfirmNewSpecialty').addEventListener('click', handleCreateNewSpecialty);
+      $('#fieldNewSpecialtyInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleCreateNewSpecialty();
+        }
       });
 
       // Interação com cartões
@@ -1648,14 +1793,27 @@
       });
 
       // Guardar formulário
-      $('#recordForm').addEventListener('submit', (e) => {
+      $('#recordForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const existingId = $('#fieldId').value;
         const surgeonHabitsText = $('#fieldSurgeonHabits').value;
+
+        let specialtyVal = $('#fieldSpecialtySelect').value;
+        if (specialtyVal === NEW_SPECIALTY_VALUE) {
+          const newSpec = $('#fieldNewSpecialtyInput').value.trim();
+          if (!newSpec) {
+            showToast('Escreva o nome da nova especialidade antes de guardar.', 'error');
+            $('#fieldNewSpecialtyInput').focus();
+            return;
+          }
+          specialtyVal = await addNewSpecialty(newSpec, true);
+        }
+
         const recordData = {
           id: existingId || generateId(),
           dataRegisto: $('#fieldDate').value || todayISO(),
-          especialidade: $('#fieldSpecialty').value.trim(),
+          hospital: $('#fieldHospital').value.trim(),
+          especialidade: specialtyVal.trim(),
           cirurgiao: $('#fieldSurgeon').value.trim(),
           abordagemOuVia: $('#fieldApproach').value.trim(),
           cirurgia: $('#fieldSurgery').value.trim(),
@@ -1705,6 +1863,7 @@
         const text = $('#habitSurgeonText').value.trim();
         if (!name || !text) return;
 
+        if (spec) await addNewSpecialty(spec, true);
         await upsertSurgeonHabit(name, spec, text, true);
         $('#surgeonHabitForm').reset();
         renderSurgeonHabitsList();
@@ -1746,6 +1905,7 @@
       $('#btnResetDemoData').addEventListener('click', () => {
         state.records = [...DEMO_RECORDS];
         state.surgeonHabits = [...DEMO_SURGEON_HABITS];
+        mergeSpecialtiesList([]);
         saveLocalRecords();
         saveLocalHabits();
         refreshUI();
@@ -1774,6 +1934,7 @@
               state.surgeonHabits = parsed.surgeonHabits;
               saveLocalHabits();
             }
+            mergeSpecialtiesList(Array.isArray(parsed.specialties) ? parsed.specialties : []);
             saveLocalRecords();
             refreshUI();
             closeModal('settingsModal');
