@@ -2,7 +2,7 @@
 <html lang="pt-PT" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Caderno Cirúrgico — Registo Técnico de Bloco</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,50 +11,63 @@
   <style>
     :root {
       --bg-app: #f3f4f6;
-      --bg-surface: rgba(255, 255, 255, 0.85);
+      --bg-surface: rgba(255, 255, 255, 0.88);
+      --bg-sidebar: #ffffff;
       --bg-card: #ffffff;
       --bg-subtle: #f1f3f5;
       --bg-input: #ffffff;
-      --border-color: rgba(0, 0, 0, 0.09);
-      --border-strong: rgba(0, 0, 0, 0.18);
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
       --text-primary: #111827;
       --text-secondary: #4b5563;
       --text-muted: #6b7280;
       --accent: #0066cc;
       --accent-hover: #0052a3;
+      --accent-soft: rgba(0, 102, 204, 0.10);
       --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
       --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.08);
+      --sidebar-w: 248px;
     }
 
     [data-theme="dark"] {
-      --bg-app: #111317;
-      --bg-surface: rgba(26, 29, 36, 0.85);
+      --bg-app: #0f1115;
+      --bg-surface: rgba(22, 25, 31, 0.88);
+      --bg-sidebar: #16191f;
       --bg-card: #1a1d24;
       --bg-subtle: #242832;
       --bg-input: #20242d;
-      --border-color: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.2);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
       --text-primary: #f3f4f6;
       --text-secondary: #d1d5db;
       --text-muted: #9ca3af;
       --accent: #3b82f6;
       --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
       --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
-      --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.4);
+      --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.42);
     }
+
+    * { box-sizing: border-box; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-app);
       color: var(--text-primary);
       transition: background-color 0.2s ease, color 0.2s ease;
+      margin: 0;
     }
 
     .macos-glass {
       background: var(--bg-surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border-color);
+    }
+
+    .macos-sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
     }
 
     .macos-card {
@@ -84,14 +97,74 @@
       box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.16);
     }
 
-    .tab-btn {
-      transition: all 0.18s ease;
+    /* Sidebar & Mobile Nav items */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
       color: var(--text-secondary);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
     }
-    .tab-btn.active {
-      background-color: var(--bg-card);
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      flex: 1;
+      padding: 0.45rem 0.25rem;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .mobile-nav-btn.active { color: var(--accent); font-weight: 600; }
+
+    /* Collapsible Settings Cards */
+    .settings-card-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      background: transparent;
+      border: none;
       color: var(--text-primary);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      text-align: left;
+    }
+    .settings-chevron {
+      transition: transform 0.2s ease;
+    }
+    .settings-card.open .settings-chevron {
+      transform: rotate(180deg);
+    }
+    .settings-card-body {
+      display: none;
+      padding: 0 1.25rem 1.25rem 1.25rem;
+      border-top: 1px solid var(--border-color);
+    }
+    .settings-card.open .settings-card-body {
+      display: block;
     }
 
     @keyframes pulseDot {
@@ -100,11 +173,17 @@
     }
     .animate-pulse-dot { animation: pulseDot 1.1s infinite; }
 
+    /* Layout shell */
+    @media (min-width: 1024px) {
+      .app-main-wrap { margin-left: var(--sidebar-w); }
+    }
+
     @media print {
       body { background: #fff !important; color: #000 !important; }
-      header, #privacyBanner, #tabBarSection, #filtersSection, #resultsMeta, #recordsGrid, #toastContainer, .no-print {
+      aside, header, #mobileBottomNav, #privacyBanner, #filtersSection, #resultsMeta, #recordsGrid, #medicosView, #configView, #toastContainer, .no-print {
         display: none !important;
       }
+      .app-main-wrap { margin-left: 0 !important; }
       #detailModal, #materialDetailModal {
         position: static !important;
         display: block !important;
@@ -122,155 +201,412 @@
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- BARRA SUPERIOR -->
-  <header class="macos-glass sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Caderno Cirúrgico</h1>
-          <p class="text-xs" style="color: var(--text-muted);">Registo Técnico &amp; Materiais de Bloco Operatório</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="syncStatusBadge"
-          class="macos-subtle px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-2 border cursor-pointer"
-          style="border-color: var(--border-color); color: var(--text-secondary);"
-          title="Configurar ligação Google Drive">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="syncStatusText">Modo Local</span>
-        </button>
-
-        <button type="button" id="btnSurgeonsHabits"
-          class="macos-card px-3 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer"
-          title="Gerir hábitos e preferências gerais por cirurgião">
-          <svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          <span>Médicos &amp; Hábitos</span>
-        </button>
-
-        <button type="button" id="btnSyncNow"
-          class="macos-card px-3 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer"
-          title="Sincronizar com Google Drive">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
-          </svg>
-          <span class="hidden sm:inline">Sincronizar</span>
-        </button>
-
-        <button type="button" id="btnSettings"
-          class="macos-card p-2 rounded-xl inline-flex items-center justify-center cursor-pointer"
-          title="Definições e Cópias de Segurança" aria-label="Definições">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-        </button>
-
-        <button type="button" id="btnThemeToggle"
-          class="macos-card p-2 rounded-xl inline-flex items-center justify-center cursor-pointer"
-          title="Alternar Modo Claro / Escuro" aria-label="Alternar tema">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        </button>
-
-        <button type="button" id="btnNewRecord"
-          class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          <span id="btnNewRecordLabel">Novo Registo</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- CONTEÚDO PRINCIPAL -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-16">
-    <!-- Aviso de Privacidade Clínica -->
-    <div id="privacyBanner" class="mb-5 px-4 py-3 rounded-2xl text-xs sm:text-sm border flex items-start gap-2.5 bg-blue-500/10 border-blue-500/20" style="color: var(--text-secondary);">
-      <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-      </svg>
-      <span><strong>Privacidade Clínica (Zero PII):</strong> Registe apenas protocolos técnicos, materiais e preferências profissionais. Nunca introduza nomes, processos ou dados identificativos de doentes.</span>
-    </div>
-
-    <!-- SEPARADOR DOS 2 TIPOS DE REGISTO -->
-    <div id="tabBarSection" class="mb-4">
-      <div class="macos-subtle p-1 rounded-2xl inline-grid grid-cols-2 w-full sm:w-auto border" style="border-color: var(--border-color);">
-        <button type="button" data-tab="cirurgias" class="tab-btn active px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2">
-          <span>Registos Cirúrgicos</span>
-          <span id="tabCountCirurgias" class="px-1.5 py-0.5 rounded-md text-[11px] bg-blue-500/15 text-blue-700 dark:text-blue-300">0</span>
-        </button>
-        <button type="button" data-tab="material" class="tab-btn px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2">
-          <span>Material por Cirurgia</span>
-          <span id="tabCountMaterial" class="px-1.5 py-0.5 rounded-md text-[11px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">0</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Barra de Pesquisa e Filtros -->
-    <section id="filtersSection" class="macos-card rounded-2xl p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-      <div class="relative sm:col-span-2 lg:col-span-4">
-        <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+  <!-- ========================================================================
+       SIDEBAR DESKTOP (ESTILO GESTÃO DE HORAS / macOS)
+       ======================================================================== -->
+  <aside id="desktopSidebar" class="macos-sidebar hidden lg:flex flex-col fixed top-0 left-0 bottom-0 z-40" style="width: var(--sidebar-w);">
+    <div class="p-5 border-b flex items-center gap-3" style="border-color: var(--border-color);">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 4v16M4 12h16" />
         </svg>
-        <input type="text" id="searchInput" placeholder="Pesquisar cirurgia, médico, hospital, material..."
-          class="macos-input w-full pl-10 pr-3 py-2 rounded-xl text-sm" />
       </div>
-
-      <div class="lg:col-span-2">
-        <select id="filterHospital" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Filtrar por hospital">
-          <option value="">Todos os hospitais</option>
-        </select>
+      <div class="min-w-0">
+        <h1 class="text-sm font-bold tracking-tight truncate">Caderno Cirúrgico</h1>
+        <p class="text-[11px] truncate" style="color: var(--text-muted);">Bloco Operatório</p>
       </div>
-
-      <div class="lg:col-span-2">
-        <select id="filterSpecialty" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Filtrar por especialidade">
-          <option value="">Todas as especialidades</option>
-        </select>
-      </div>
-
-      <div class="lg:col-span-2">
-        <select id="filterSurgeon" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Filtrar por cirurgião">
-          <option value="">Todos os cirurgiões</option>
-        </select>
-      </div>
-
-      <div class="lg:col-span-1">
-        <select id="sortSelect" class="macos-input w-full px-2.5 py-2 rounded-xl text-xs sm:text-sm" aria-label="Ordenar registos">
-          <option value="date-desc">Recentes</option>
-          <option value="date-asc">Antigos</option>
-          <option value="surgery-asc">Cirurgia A-Z</option>
-          <option value="specialty-asc">Espec. A-Z</option>
-        </select>
-      </div>
-
-      <div class="lg:col-span-1 flex justify-end">
-        <button type="button" id="btnClearFilters" class="macos-subtle w-full lg:w-auto px-3 py-2 rounded-xl text-xs font-semibold hover:opacity-80 transition cursor-pointer">
-          Limpar
-        </button>
-      </div>
-    </section>
-
-    <div id="resultsMeta" class="flex items-center justify-between mb-4 text-xs sm:text-sm" style="color: var(--text-secondary);">
-      <span id="resultsCount">0 registos encontrados</span>
     </div>
 
-    <!-- Grelha de Cartões -->
-    <section id="recordsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-live="polite"></section>
-  </main>
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Navegação principal">
+      <button type="button" class="nav-item active" data-nav="cirurgias">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span class="flex-1">Registos Cirúrgicos</span>
+        <span id="navCountCirurgias" class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400">0</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="material">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+        <span class="flex-1">Material por Cirurgia</span>
+        <span id="navCountMaterial" class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">0</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="medicos">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span class="flex-1">Médicos &amp; Hábitos</span>
+        <span id="navCountMedicos" class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">0</span>
+      </button>
+
+      <div class="pt-3 mt-3 border-t" style="border-color: var(--border-color);">
+        <button type="button" class="nav-item" data-nav="config">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="flex-1">Configurações</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="p-4 border-t space-y-2.5" style="border-color: var(--border-color);">
+      <button type="button" id="sidebarSyncBadge"
+        class="w-full macos-subtle px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between border cursor-pointer hover:opacity-85 transition"
+        style="border-color: var(--border-color); color: var(--text-secondary);">
+        <span class="flex items-center gap-2">
+          <span id="sidebarSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="sidebarSyncText">Modo Local</span>
+        </span>
+        <span id="sidebarQueueBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold">0</span>
+      </button>
+
+      <button type="button" id="btnSidebarTheme"
+        class="w-full macos-subtle px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-center gap-2 cursor-pointer hover:opacity-85 transition"
+        style="color: var(--text-secondary);">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <span id="sidebarThemeLabel">Modo Escuro</span>
+      </button>
+    </div>
+  </aside>
 
   <!-- ========================================================================
-       MODAL 1A: CRIAR / EDITAR REGISTO CIRÚRGICO (EXISTENTE)
+       CONTENTOR PRINCIPAL
+       ======================================================================== -->
+  <div class="app-main-wrap min-h-screen flex flex-col">
+
+    <!-- HEADER SUPERIOR -->
+    <header class="macos-glass sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex lg:hidden items-center justify-center shadow-sm shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M12 4v16M4 12h16" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 id="pageTitle" class="text-base sm:text-lg font-bold tracking-tight truncate">Registos Cirúrgicos</h2>
+            <p id="pageSubtitle" class="text-[11px] sm:text-xs truncate" style="color: var(--text-muted);">Protocolos técnicos, materiais e preferências</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="syncStatusBadge"
+            class="lg:hidden macos-subtle px-2.5 py-1.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1.5 border cursor-pointer"
+            style="border-color: var(--border-color); color: var(--text-secondary);"
+            title="Estado da sincronização">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="syncStatusText" class="hidden sm:inline">Local</span>
+          </button>
+
+          <button type="button" id="btnSyncNow"
+            class="macos-card px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+            title="Sincronizar com Google Sheets">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
+            </svg>
+            <span class="hidden sm:inline">Sincronizar</span>
+          </button>
+
+          <button type="button" id="btnThemeToggle"
+            class="lg:hidden macos-card p-2 rounded-xl inline-flex items-center justify-center cursor-pointer"
+            title="Alternar Modo Claro / Escuro" aria-label="Alternar tema">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <button type="button" id="btnNewRecord"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span id="btnNewRecordLabel">Novo Registo</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 pb-24 lg:pb-12">
+
+      <!-- ====================================================================
+           VISTA 1 & 2: REGISTOS CIRÚRGICOS / MATERIAL POR CIRURGIA
+           ==================================================================== -->
+      <div id="listView">
+        <div id="privacyBanner" class="mb-4 px-4 py-2.5 rounded-2xl text-xs border flex items-start gap-2.5 bg-blue-500/10 border-blue-500/20" style="color: var(--text-secondary);">
+          <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span><strong>Privacidade Clínica (Zero PII):</strong> Registe apenas protocolos técnicos, materiais e preferências profissionais. Nunca introduza dados identificativos de doentes.</span>
+        </div>
+
+        <!-- Barra de Pesquisa e Filtros -->
+        <section id="filtersSection" class="macos-card rounded-2xl p-3.5 sm:p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+          <div class="relative sm:col-span-2 lg:col-span-4">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Pesquisar cirurgia, médico, hospital, material..."
+              class="macos-input w-full pl-10 pr-3 py-2 rounded-xl text-sm" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="filterHospital" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Filtrar por hospital">
+              <option value="">Todos os hospitais</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="filterSpecialty" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Filtrar por especialidade">
+              <option value="">Todas as especialidades</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="filterSurgeon" class="macos-input w-full px-3 py-2 rounded-xl text-sm" aria-label="Filtrar por cirurgião">
+              <option value="">Todos os cirurgiões</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-1">
+            <select id="sortSelect" class="macos-input w-full px-2.5 py-2 rounded-xl text-xs sm:text-sm" aria-label="Ordenar registos">
+              <option value="date-desc">Recentes</option>
+              <option value="date-asc">Antigos</option>
+              <option value="surgery-asc">Cirurgia A-Z</option>
+              <option value="specialty-asc">Espec. A-Z</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-1 flex justify-end">
+            <button type="button" id="btnClearFilters" class="macos-subtle w-full lg:w-auto px-3 py-2 rounded-xl text-xs font-semibold hover:opacity-80 transition cursor-pointer">
+              Limpar
+            </button>
+          </div>
+        </section>
+
+        <div id="resultsMeta" class="flex items-center justify-between mb-3.5 text-xs sm:text-sm" style="color: var(--text-secondary);">
+          <span id="resultsCount">0 registos encontrados</span>
+        </div>
+
+        <!-- Grelha de Cartões -->
+        <section id="recordsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-live="polite"></section>
+      </div>
+
+      <!-- ====================================================================
+           VISTA 3: MÉDICOS & HÁBITOS GERAIS
+           ==================================================================== -->
+      <div id="medicosView" class="hidden space-y-5">
+        <form id="surgeonHabitForm" class="macos-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Adicionar ou Atualizar Perfil de Cirurgião</h3>
+            <button type="button" id="btnClearHabitForm" class="text-xs underline cursor-pointer" style="color: var(--text-muted);">Limpar campos</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="habitSurgeonName" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Nome do Cirurgião <span class="text-red-500">*</span></label>
+              <input type="text" id="habitSurgeonName" list="surgeonSuggestions" placeholder="Ex.: Dr. André Martins" required
+                class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="habitSurgeonSpecialty" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Especialidade Principal</label>
+              <input type="text" id="habitSurgeonSpecialty" list="specialtySuggestions" placeholder="Ex.: Ortopedia"
+                class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
+              <datalist id="specialtySuggestions"></datalist>
+            </div>
+          </div>
+
+          <div>
+            <label for="habitSurgeonText" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Hábitos &amp; Preferências Gerais <span class="text-red-500">*</span></label>
+            <textarea id="habitSurgeonText" rows="3" required
+              placeholder="Ex.: Usa luvas Biogel 7.5 + sobreluva 7.0. Prefere bisturi monopolar a 35W, sutura intradérmica com Monocryl 3-0..."
+              class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+              Guardar Hábitos do Médico
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Perfis Registados</h3>
+            <input type="text" id="habitSearchInput" placeholder="Filtrar médico ou hábito..."
+              class="macos-input w-full sm:w-72 px-3 py-2 rounded-xl text-xs sm:text-sm" />
+          </div>
+          <div id="surgeonHabitsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           VISTA 4: CONFIGURAÇÕES (CARTÕES COLAPSÁVEIS + SYNC GOOGLE SHEETS)
+           ==================================================================== -->
+      <div id="configView" class="hidden space-y-4 max-w-3xl">
+
+        <!-- Cartão 1: Sincronização Google Sheets -->
+        <div class="macos-card settings-card open rounded-2xl overflow-hidden" data-settings-card>
+          <button type="button" class="settings-card-header">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-bold">Sincronização Google Sheets (Google Apps Script)</div>
+                <div class="text-xs" style="color: var(--text-muted);">Sincronização bidirecional offline-first com fila automática</div>
+              </div>
+            </div>
+            <svg class="settings-chevron w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <div class="settings-card-body pt-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="macos-subtle rounded-xl p-3">
+                <div style="color: var(--text-muted);">Estado atual</div>
+                <div id="cfgSyncState" class="font-bold mt-0.5">Modo Local</div>
+              </div>
+              <div class="macos-subtle rounded-xl p-3">
+                <div style="color: var(--text-muted);">Alterações em fila</div>
+                <div id="cfgQueueCount" class="font-bold mt-0.5">0 pendentes</div>
+              </div>
+              <div class="macos-subtle rounded-xl p-3">
+                <div style="color: var(--text-muted);">Última sincronização</div>
+                <div id="cfgLastSync" class="font-bold mt-0.5">Nunca</div>
+              </div>
+            </div>
+
+            <div>
+              <label for="appsScriptUrlInput" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">URL da Web App do Google Apps Script</label>
+              <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                class="macos-input w-full px-3 py-2.5 rounded-xl text-sm" />
+              <p class="text-xs mt-1.5" style="color: var(--text-muted);">
+                Cole o URL terminado em <code>/exec</code> da sua folha de cálculo (usando o novo ficheiro <code>Codigo_caderno_cirurgico_v3.gs</code>). Deixe vazio para modo exclusivamente local.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnSaveUrl" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+                Guardar &amp; Testar Ligação
+              </button>
+              <button type="button" id="btnConfigSyncNow" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+                Sincronizar Agora
+              </button>
+              <button type="button" id="btnForcePushAll" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+                Enviar Tudo para a Nuvem
+              </button>
+            </div>
+
+            <div id="syncTestResult" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+          </div>
+        </div>
+
+        <!-- Cartão 2: Cópias de Segurança & Exportação -->
+        <div class="macos-card settings-card rounded-2xl overflow-hidden" data-settings-card>
+          <button type="button" class="settings-card-header">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-bold">Cópias de Segurança &amp; Exportação</div>
+                <div class="text-xs" style="color: var(--text-muted);">Exportar JSON completo, CSV (Excel) ou restaurar ficheiro</div>
+              </div>
+            </div>
+            <svg class="settings-chevron w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <div class="settings-card-body pt-4 space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnExportJson" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Exportar JSON</button>
+              <button type="button" id="btnExportCsv" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Exportar CSV (Excel)</button>
+              <button type="button" id="btnTriggerImport" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">Importar JSON</button>
+              <input type="file" id="importJsonFile" accept=".json" class="hidden" />
+            </div>
+            <p class="text-xs" style="color: var(--text-muted);">A importação JSON repõe registos cirúrgicos, protocolos de material, hábitos dos médicos e especialidades.</p>
+          </div>
+        </div>
+
+        <!-- Cartão 3: Aparência & Dados de Exemplo -->
+        <div class="macos-card settings-card rounded-2xl overflow-hidden" data-settings-card>
+          <button type="button" class="settings-card-header">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-bold">Aparência &amp; Manutenção</div>
+                <div class="text-xs" style="color: var(--text-muted);">Tema claro/escuro e reposição de exemplos clínicos</div>
+              </div>
+            </div>
+            <svg class="settings-chevron w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <div class="settings-card-body pt-4 flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btnConfigThemeToggle" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+              Alternar Modo Claro / Escuro
+            </button>
+            <button type="button" id="btnResetDemoData" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+              Repor Exemplos Clínicos
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       NAVEGAÇÃO INFERIOR MOBILE (ESTILO GESTÃO DE HORAS)
+       ======================================================================== -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 macos-glass border-t flex items-center justify-around px-1"
+    style="border-color: var(--border-color); padding-bottom: env(safe-area-inset-bottom);">
+    <button type="button" class="mobile-nav-btn active" data-nav="cirurgias">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <span>Registos</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav="material">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      </svg>
+      <span>Material</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav="medicos">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+      </svg>
+      <span>Médicos</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav="config">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Config</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       MODAL 1A: CRIAR / EDITAR REGISTO CIRÚRGICO
        ======================================================================== -->
   <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
     role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
@@ -291,7 +627,7 @@
 
           <div>
             <label for="fieldHospital" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Hospital / Unidade de Saúde</label>
-            <input type="text" id="fieldHospital" list="hospitalSuggestions" placeholder="Ex.: Hospital da Luz Coimbra, CHUC..."
+            <input type="text" id="fieldHospital" list="hospitalSuggestions" placeholder="Ex.: CUF Coimbra, CUF Leiria..."
               class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
             <datalist id="hospitalSuggestions"></datalist>
           </div>
@@ -355,12 +691,12 @@
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                 </svg>
-                <span>Hábitos &amp; Preferências Gerais deste Cirurgião (partilhado em todas as suas cirurgias)</span>
+                <span>Hábitos &amp; Preferências Gerais deste Cirurgião</span>
               </label>
               <span id="surgeonHabitStatus" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400"></span>
             </div>
             <textarea id="fieldSurgeonHabits" rows="2"
-              placeholder="Ex.: Tamanho de luvas (7.5), fios de sutura habituais, preferência de bisturi elétrico, música/ambiente, lado da mesa..."
+              placeholder="Ex.: Tamanho de luvas (7.5), fios de sutura habituais, bisturi elétrico..."
               class="macos-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm"></textarea>
           </div>
         </div>
@@ -376,7 +712,7 @@
             <div id="materialsRowsContainer" class="space-y-2"></div>
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
               <input type="text" id="quickPasteInput"
-                placeholder="Colar lista rápida separada por vírgula (ex.: Fio Vicryl 2-0, Lâmina 15, Pinça Bipolar)..."
+                placeholder="Colar lista rápida separada por vírgula (ex.: Fio Vicryl 2-0, Lâmina 15)..."
                 class="macos-input flex-1 px-3 py-1.5 rounded-lg text-xs" />
               <button type="button" id="btnQuickPaste" class="macos-card px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 cursor-pointer">
                 Adicionar Lista
@@ -392,14 +728,11 @@
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
                 </svg>
-                <span>Fotografias (Mesa de Instrumentação, Caixas de Material, Montagem)</span>
+                <span>Fotografias (Mesa, Caixas, Montagem)</span>
               </label>
-              <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Até 4 fotos por cirurgia (comprimidas automaticamente · evitar dados/rosto de doentes)</p>
+              <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Até 4 fotos por cirurgia (comprimidas automaticamente)</p>
             </div>
             <button type="button" id="btnAddPhotos" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
               <span>Escolher / Tirar Fotos</span>
             </button>
             <input type="file" id="fieldPhotosInput" accept="image/*" multiple class="hidden" />
@@ -409,13 +742,13 @@
 
         <div>
           <label for="fieldSummary" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Resumo Técnico da Cirurgia</label>
-          <textarea id="fieldSummary" rows="3" placeholder="Tempos cirúrgicos principais, sequência técnica, particularidades do procedimento..."
+          <textarea id="fieldSummary" rows="3" placeholder="Tempos cirúrgicos principais, sequência técnica..."
             class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
         </div>
 
         <div>
           <label for="fieldNotes" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Notas Específicas desta Cirurgia</label>
-          <textarea id="fieldNotes" rows="3" placeholder="Particularidades específicas deste procedimento (ajustes de torre/ótica, alertas para próximas cirurgias)..."
+          <textarea id="fieldNotes" rows="3" placeholder="Particularidades específicas, alertas para próximas cirurgias..."
             class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
         </div>
 
@@ -436,7 +769,7 @@
   </div>
 
   <!-- ========================================================================
-       MODAL 1B: CRIAR / EDITAR MATERIAL POR CIRURGIA (NOVO FORMULÁRIO)
+       MODAL 1B: CRIAR / EDITAR MATERIAL POR CIRURGIA
        ======================================================================== -->
   <div id="materialFormModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
     role="dialog" aria-modal="true" aria-labelledby="materialFormModalTitle">
@@ -457,25 +790,21 @@
             <label for="matDate" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Data <span class="text-red-500">*</span></label>
             <input type="date" id="matDate" required class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
           </div>
-
           <div>
             <label for="matHospital" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Hospital / Unidade</label>
             <input type="text" id="matHospital" list="hospitalSuggestions" placeholder="Ex.: CUF Coimbra, CUF Leiria..."
               class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
           </div>
-
           <div>
             <label for="matSpecialty" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Especialidade <span class="text-red-500">*</span></label>
             <input type="text" id="matSpecialty" list="specialtySuggestions" placeholder="Ex.: Ortopedia" required
               class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
           </div>
-
           <div>
             <label for="matSurgeon" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Cirurgião (opcional)</label>
             <input type="text" id="matSurgeon" list="surgeonSuggestions" placeholder="Ex.: Dr. André Martins / Geral"
               class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
           </div>
-
           <div class="sm:col-span-2">
             <label for="matSurgery" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Cirurgia / Procedimento <span class="text-red-500">*</span></label>
             <input type="text" id="matSurgery" placeholder="Ex.: Artroplastia Total do Joelho (ATJ)" required
@@ -616,58 +945,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       MODAL 3: DEFINIÇÕES & BACKUP
-       ======================================================================== -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
-    role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="macos-card w-full max-w-xl rounded-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
-        <h2 id="settingsTitle" class="text-base sm:text-lg font-bold">Sincronização Google Drive &amp; Cópias</h2>
-        <button type="button" data-close-modal="settingsModal" class="macos-subtle w-8 h-8 rounded-lg flex items-center justify-center text-sm cursor-pointer" aria-label="Fechar">✕</button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-5">
-        <div>
-          <label for="appsScriptUrlInput" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">URL da Web App do Google Apps Script</label>
-          <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-            class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
-          <p class="text-xs mt-1.5" style="color: var(--text-muted);">
-            Cole o URL terminado em <code>/exec</code> da sua folha de cálculo na Google Drive. Deixe vazio para modo exclusivamente local.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="btnSaveUrl" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
-            Guardar Ligação &amp; Testar
-          </button>
-          <button type="button" id="btnResetDemoData" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
-            Repor Exemplos Clínicos
-          </button>
-        </div>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">Exportação &amp; Importação Local</h3>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="btnExportJson" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Exportar JSON</button>
-            <button type="button" id="btnExportCsv" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Exportar CSV (Excel)</button>
-            <button type="button" id="btnTriggerImport" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Importar JSON</button>
-            <input type="file" id="importJsonFile" accept=".json" class="hidden" />
-          </div>
-        </div>
-      </div>
-
-      <div class="macos-subtle px-5 py-3.5 border-t flex justify-end" style="border-color: var(--border-color);">
-        <button type="button" data-close-modal="settingsModal" class="macos-card px-4 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       MODAL 4: CONFIRMAÇÃO DE ELIMINAÇÃO
-       ======================================================================== -->
+  <!-- MODAL CONFIRMAÇÃO -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4"
     role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="macos-card w-full max-w-md rounded-2xl overflow-hidden">
@@ -685,74 +963,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       MODAL 5: GESTÃO DE MÉDICOS & HÁBITOS GERAIS
-       ======================================================================== -->
-  <div id="surgeonsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
-    role="dialog" aria-modal="true" aria-labelledby="surgeonsModalTitle">
-    <div class="macos-card w-full max-w-3xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
-        <div>
-          <h2 id="surgeonsModalTitle" class="text-base sm:text-lg font-bold">Médicos &amp; Hábitos Gerais</h2>
-          <p class="text-xs" style="color: var(--text-muted);">Preferências transversais por cirurgião (luvas, fios, posicionamento, equipamentos)</p>
-        </div>
-        <button type="button" data-close-modal="surgeonsModal" class="macos-subtle w-8 h-8 rounded-lg flex items-center justify-center text-sm cursor-pointer" aria-label="Fechar">✕</button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-5">
-        <form id="surgeonHabitForm" class="macos-subtle rounded-2xl p-4 border space-y-3" style="border-color: var(--border-color);">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Adicionar ou Atualizar Perfil de Cirurgião</h3>
-            <button type="button" id="btnClearHabitForm" class="text-xs underline cursor-pointer" style="color: var(--text-muted);">Limpar campos</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="habitSurgeonName" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Nome do Cirurgião <span class="text-red-500">*</span></label>
-              <input type="text" id="habitSurgeonName" list="surgeonSuggestions" placeholder="Ex.: Dr. André Martins" required
-                class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
-            </div>
-            <div>
-              <label for="habitSurgeonSpecialty" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Especialidade Principal</label>
-              <input type="text" id="habitSurgeonSpecialty" list="specialtySuggestions" placeholder="Ex.: Ortopedia"
-                class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
-              <datalist id="specialtySuggestions"></datalist>
-            </div>
-          </div>
-
-          <div>
-            <label for="habitSurgeonText" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Hábitos &amp; Preferências Gerais <span class="text-red-500">*</span></label>
-            <textarea id="habitSurgeonText" rows="3" required
-              placeholder="Ex.: Usa luvas Biogel 7.5 + sobreluva 7.0. Prefere bisturi monopolar a 35W, sutura intradérmica com Monocryl 3-0, garrote sempre almofadado..."
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
-          </div>
-
-          <div class="flex justify-end">
-            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
-              Guardar Hábitos do Médico
-            </button>
-          </div>
-        </form>
-
-        <div class="space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Perfis Registados</h3>
-            <input type="text" id="habitSearchInput" placeholder="Filtrar médico ou hábito..."
-              class="macos-input w-full sm:w-64 px-3 py-1.5 rounded-xl text-xs" />
-          </div>
-          <div id="surgeonHabitsList" class="space-y-2.5"></div>
-        </div>
-      </div>
-
-      <div class="macos-subtle px-5 py-3.5 border-t flex justify-end" style="border-color: var(--border-color);">
-        <button type="button" data-close-modal="surgeonsModal" class="macos-card px-4 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       MODAL 6: VISUALIZADOR DE FOTOGRAFIA (LIGHTBOX)
-       ======================================================================== -->
+  <!-- MODAL LIGHTBOX -->
   <div id="photoLightboxModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4"
     role="dialog" aria-modal="true" aria-label="Visualização ampliada da fotografia">
     <div class="max-w-4xl w-full flex flex-col items-center gap-3">
@@ -766,8 +977,8 @@
     </div>
   </div>
 
-  <!-- CONTENTOR DE NOTIFICAÇÕES TOAST -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
   <script>
     /* ==========================================================================
@@ -779,6 +990,8 @@
       MATERIAL: 'caderno_cirurgico_material_v1',
       SPECIALTIES: 'caderno_cirurgico_specialties_v5',
       SCRIPT_URL: 'caderno_cirurgico_gas_url_v1',
+      SYNC_QUEUE: 'caderno_cirurgico_sync_queue_v1',
+      LAST_SYNC: 'caderno_cirurgico_last_sync_v1',
       THEME: 'caderno_cirurgico_theme_v1'
     };
 
@@ -796,12 +1009,6 @@
         especialidade: 'Ortopedia',
         habitos: 'Luvas: Biogel nº 7.5 (dupla luva em artroplastias e ligamentoplastias).\nMesa de instrumentação: Prefere mesa de preparação de enxertos montada à esquerda.\nEquipamentos: Torre artroscópica 4K a 50 mmHg; garrote pneumático sempre com proteção tubular dupla.\nEncerramento: Fio Vicryl 1 para fáscia, Vicryl 2-0 subcutâneo e Monocryl 3-0 intradérmico.',
         atualizacao: '2026-12-05'
-      },
-      {
-        cirurgiao: 'Dra. Sofia Almeida',
-        especialidade: 'Cirurgia Geral',
-        habitos: 'Luvas: Nº 6.5 sem pó.\nBisturi elétrico: Gancho monopolar configurado a 35W corte / 35W coagulação.\nLaparoscopia: Pneumoperitoneu inicial a 12 mmHg; pede sempre ótica de 30° aquecida.\nEncerramento: Trocartes de 10/12mm encerrados com Vicryl 0 (agulha UR-6) na aponevrose.',
-        atualizacao: '2026-12-05'
       }
     ];
 
@@ -809,7 +1016,7 @@
       {
         id: 'REC-DEMO-01',
         dataRegisto: '2026-12-05',
-        hospital: 'Hospital da Luz Coimbra',
+        hospital: 'CUF Coimbra',
         especialidade: 'Ortopedia',
         cirurgiao: 'Dr. André Martins',
         abordagemOuVia: 'Artroscopia',
@@ -831,17 +1038,20 @@
     ];
 
     let state = {
-      activeTab: 'cirurgias', // 'cirurgias' | 'material'
+      activeNav: 'cirurgias', // 'cirurgias' | 'material' | 'medicos' | 'config'
       records: [],
       materialRecords: [],
       surgeonHabits: [],
       specialties: [],
       formPhotos: [],
+      syncQueue: [],
       scriptUrl: localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '',
+      lastSync: localStorage.getItem(STORAGE_KEYS.LAST_SYNC) || '',
+      isSyncing: false,
       activeDetailId: null,
       activeMaterialDetailId: null,
       pendingDeleteId: null,
-      pendingDeleteType: 'cirurgias' // 'cirurgias' | 'material'
+      pendingDeleteType: 'cirurgias'
     };
 
     const $ = (sel) => document.querySelector(sel);
@@ -855,6 +1065,7 @@
     }
 
     function todayISO() { return new Date().toISOString().split('T')[0]; }
+    function nowISO() { return new Date().toISOString(); }
 
     function formatDatePT(iso) {
       if (!iso) return '—';
@@ -862,14 +1073,17 @@
       return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
     }
 
+    function formatTimePT(iso) {
+      if (!iso) return 'Nunca';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch (_) { return iso; }
+    }
+
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
     function normalizeKey(str) { return String(str || '').trim().toLowerCase(); }
@@ -881,24 +1095,88 @@
       el.className = `${bgClass} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg pointer-events-auto transition-opacity duration-200 max-w-xs`;
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 220);
-      }, 3000);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3000);
     }
 
     function setSyncStatus(status, label) {
-      const dot = $('#syncDot');
-      const text = $('#syncStatusText');
-      text.textContent = label;
-      dot.className = 'w-2 h-2 rounded-full';
-      if (status === 'synced') dot.classList.add('bg-emerald-500');
-      else if (status === 'syncing') dot.classList.add('bg-blue-500', 'animate-pulse-dot');
-      else dot.classList.add('bg-amber-500');
+      const dots = [$('#syncDot'), $('#sidebarSyncDot')].filter(Boolean);
+      const texts = [$('#syncStatusText'), $('#sidebarSyncText')].filter(Boolean);
+      dots.forEach(dot => {
+        dot.className = 'w-2 h-2 rounded-full';
+        if (status === 'synced') dot.classList.add('bg-emerald-500');
+        else if (status === 'syncing') dot.classList.add('bg-blue-500', 'animate-pulse-dot');
+        else if (status === 'error') dot.classList.add('bg-red-500');
+        else dot.classList.add('bg-amber-500');
+      });
+      texts.forEach(t => { t.textContent = label; });
+      const cfgState = $('#cfgSyncState');
+      if (cfgState) cfgState.textContent = label;
+      const cfgQueue = $('#cfgQueueCount');
+      if (cfgQueue) cfgQueue.textContent = `${state.syncQueue.length} pendentes`;
+      const cfgLast = $('#cfgLastSync');
+      if (cfgLast) cfgLast.textContent = formatTimePT(state.lastSync);
+      const qBadge = $('#sidebarQueueBadge');
+      if (qBadge) {
+        if (state.syncQueue.length > 0) {
+          qBadge.textContent = state.syncQueue.length;
+          qBadge.classList.remove('hidden');
+        } else {
+          qBadge.classList.add('hidden');
+        }
+      }
     }
 
     /* ==========================================================================
-       3. PERSISTÊNCIA LOCAL & GOOGLE APPS SCRIPT
+       3. NAVEGAÇÃO ENTRE PÁGINAS (SIDEBAR & MOBILE BOTTOM BAR)
+       ========================================================================== */
+    function switchNav(view) {
+      state.activeNav = view;
+      $$('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === view);
+      });
+
+      const listView = $('#listView');
+      const medicosView = $('#medicosView');
+      const configView = $('#configView');
+      const btnNew = $('#btnNewRecord');
+
+      listView.classList.add('hidden');
+      medicosView.classList.add('hidden');
+      configView.classList.add('hidden');
+
+      if (view === 'cirurgias') {
+        listView.classList.remove('hidden');
+        btnNew.classList.remove('hidden');
+        $('#pageTitle').textContent = 'Registos Cirúrgicos';
+        $('#pageSubtitle').textContent = 'Protocolos técnicos, materiais e preferências';
+        $('#btnNewRecordLabel').textContent = 'Novo Registo';
+        renderCards();
+      } else if (view === 'material') {
+        listView.classList.remove('hidden');
+        btnNew.classList.remove('hidden');
+        $('#pageTitle').textContent = 'Material por Cirurgia';
+        $('#pageSubtitle').textContent = 'Anestesia, instrumental, armazém, implantes e penso';
+        $('#btnNewRecordLabel').textContent = 'Novo Material';
+        renderCards();
+      } else if (view === 'medicos') {
+        medicosView.classList.remove('hidden');
+        btnNew.classList.add('hidden');
+        $('#pageTitle').textContent = 'Médicos & Hábitos Gerais';
+        $('#pageSubtitle').textContent = 'Preferências transversais por cirurgião';
+        renderSurgeonHabitsList();
+      } else if (view === 'config') {
+        configView.classList.remove('hidden');
+        btnNew.classList.add('hidden');
+        $('#pageTitle').textContent = 'Configurações';
+        $('#pageSubtitle').textContent = 'Sincronização Google Sheets, cópias e aparência';
+        $('#appsScriptUrlInput').value = state.scriptUrl;
+        setSyncStatus(state.scriptUrl ? (state.isSyncing ? 'syncing' : 'synced') : 'local', state.scriptUrl ? 'Configurado' : 'Modo Local');
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ==========================================================================
+       4. PERSISTÊNCIA LOCAL & FILA OFFLINE (SYNC QUEUE)
        ========================================================================== */
     function loadLocalData() {
       try {
@@ -913,14 +1191,45 @@
         const rawMaterial = localStorage.getItem(STORAGE_KEYS.MATERIAL);
         state.materialRecords = rawMaterial ? JSON.parse(rawMaterial) : [];
 
+        const rawQueue = localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE);
+        state.syncQueue = rawQueue ? JSON.parse(rawQueue) : [];
+
         const rawSpecs = localStorage.getItem(STORAGE_KEYS.SPECIALTIES);
-        const savedSpecs = rawSpecs ? JSON.parse(rawSpecs) : [];
-        mergeSpecialtiesList(savedSpecs);
+        mergeSpecialtiesList(rawSpecs ? JSON.parse(rawSpecs) : []);
       } catch (e) {
         state.records = [...DEMO_RECORDS];
         state.surgeonHabits = [...DEMO_SURGEON_HABITS];
         state.materialRecords = [];
+        state.syncQueue = [];
         mergeSpecialtiesList([]);
+      }
+    }
+
+    function saveLocalRecords() {
+      try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records)); }
+      catch (_) { showToast('Aviso: limite de memória local atingido (reduza o nº de fotos).', 'error'); }
+    }
+    function saveLocalMaterial() {
+      try { localStorage.setItem(STORAGE_KEYS.MATERIAL, JSON.stringify(state.materialRecords)); } catch (_) {}
+    }
+    function saveLocalHabits() {
+      try { localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.surgeonHabits)); } catch (_) {}
+    }
+    function saveSyncQueue() {
+      try { localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue)); } catch (_) {}
+    }
+
+    function enqueueSync(type, data) {
+      state.syncQueue.push({
+        opId: generateId('OP'),
+        type,
+        data,
+        timestamp: nowISO()
+      });
+      saveSyncQueue();
+      setSyncStatus(state.scriptUrl ? 'syncing' : 'local', state.scriptUrl ? 'Pendente...' : 'Modo Local');
+      if (state.scriptUrl && navigator.onLine) {
+        syncWithCloud(true);
       }
     }
 
@@ -934,7 +1243,7 @@
       try { localStorage.setItem(STORAGE_KEYS.SPECIALTIES, JSON.stringify(state.specialties)); } catch (_) {}
     }
 
-    async function addNewSpecialty(name, syncCloud = true) {
+    async function addNewSpecialty(name) {
       const clean = String(name || '').trim();
       if (!clean) return '';
       const existing = state.specialties.find(s => normalizeKey(s) === normalizeKey(clean));
@@ -945,28 +1254,13 @@
       return clean;
     }
 
-    function saveLocalRecords() {
-      try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records)); }
-      catch (e) { showToast('Aviso: limite de memória local atingido (reduza o nº de fotos).', 'error'); }
-    }
-
-    function saveLocalMaterial() {
-      try { localStorage.setItem(STORAGE_KEYS.MATERIAL, JSON.stringify(state.materialRecords)); }
-      catch (e) { showToast('Erro ao guardar protocolos de material localmente.', 'error'); }
-    }
-
-    function saveLocalHabits() {
-      try { localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.surgeonHabits)); }
-      catch (e) { showToast('Erro ao guardar hábitos localmente.', 'error'); }
-    }
-
     function findSurgeonHabit(surgeonName) {
       const key = normalizeKey(surgeonName);
       if (!key) return null;
       return state.surgeonHabits.find(h => normalizeKey(h.cirurgiao) === key) || null;
     }
 
-    async function upsertSurgeonHabit(cirurgiao, especialidade, habitos, syncCloud = true) {
+    function upsertSurgeonHabit(cirurgiao, especialidade, habitos, queueSync = true) {
       const cleanName = String(cirurgiao || '').trim();
       const cleanHabits = String(habitos || '').trim();
       if (!cleanName) return;
@@ -976,7 +1270,7 @@
         if (idx !== -1) {
           state.surgeonHabits.splice(idx, 1);
           saveLocalHabits();
-          if (syncCloud && state.scriptUrl) callGoogleScript('deleteHabit', cleanName).catch(() => {});
+          if (queueSync) enqueueSync('deleteHabit', { cirurgiao: cleanName });
         }
         return;
       }
@@ -990,9 +1284,7 @@
       if (idx !== -1) state.surgeonHabits[idx] = entry;
       else state.surgeonHabits.unshift(entry);
       saveLocalHabits();
-      if (syncCloud && state.scriptUrl) {
-        try { await callGoogleScript('upsertHabit', entry); } catch (_) {}
-      }
+      if (queueSync) enqueueSync('upsertHabit', entry);
     }
 
     function normalizeMaterials(mat) {
@@ -1019,6 +1311,114 @@
       return [];
     }
 
+    /* ==========================================================================
+       5. MOTOR DE SINCRONIZAÇÃO GOOGLE SHEETS (BATCHSYNC + GETALL + PING)
+       ========================================================================== */
+    async function testCloudConnection() {
+      const url = $('#appsScriptUrlInput').value.trim();
+      const box = $('#syncTestResult');
+      box.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-700', 'bg-red-500/10', 'border-red-500/30', 'text-red-700');
+
+      state.scriptUrl = url;
+      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
+
+      if (!url) {
+        setSyncStatus('local', 'Modo Local');
+        box.textContent = 'URL removido. A aplicação está em modo exclusivamente local.';
+        box.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-700');
+        return;
+      }
+
+      setSyncStatus('syncing', 'A testar...');
+      try {
+        const res = await fetch(`${url}?action=ping`, { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+        if (!data.ok && data.status !== 'ok') throw new Error(data.error || 'Resposta inválida');
+        box.textContent = 'Ligação ao Google Sheets confirmada! A sincronizar dados...';
+        box.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-700');
+        await syncWithCloud(false);
+      } catch (err) {
+        setSyncStatus('error', 'Erro na ligação');
+        box.textContent = `Falha na ligação: ${err.message}. Verifique se o URL termina em /exec e se a Web App está publicada como "Qualquer pessoa".`;
+        box.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-700');
+      }
+    }
+
+    async function syncWithCloud(silent = false) {
+      if (!state.scriptUrl) {
+        setSyncStatus('local', 'Modo Local');
+        if (!silent) showToast('Configure o URL do Apps Script nas Configurações.');
+        return;
+      }
+      if (state.isSyncing) return;
+      state.isSyncing = true;
+      setSyncStatus('syncing', 'A sincronizar...');
+
+      try {
+        let remote;
+        if (state.syncQueue.length > 0) {
+          const ops = [...state.syncQueue];
+          const res = await fetch(state.scriptUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'batchSync', operations: ops })
+          });
+          remote = await res.json();
+          if (!remote.ok) throw new Error(remote.error || 'Erro no batchSync');
+          state.syncQueue = [];
+          saveSyncQueue();
+        } else {
+          const res = await fetch(`${state.scriptUrl}?action=getAll`, { method: 'GET', redirect: 'follow' });
+          remote = await res.json();
+          if (!remote.ok) throw new Error(remote.error || 'Erro ao ler dados');
+        }
+
+        if (Array.isArray(remote.records)) {
+          state.records = remote.records.map(r => ({
+            ...r,
+            materiais: normalizeMaterials(r.materiais),
+            fotos: normalizePhotos(r.fotos)
+          }));
+          saveLocalRecords();
+        }
+        if (Array.isArray(remote.surgeonHabits)) {
+          state.surgeonHabits = remote.surgeonHabits;
+          saveLocalHabits();
+        }
+        if (Array.isArray(remote.materialRecords)) {
+          state.materialRecords = remote.materialRecords;
+          saveLocalMaterial();
+        }
+
+        mergeSpecialtiesList();
+        state.lastSync = nowISO();
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, state.lastSync);
+        setSyncStatus('synced', 'Sincronizado');
+        refreshUI();
+        if (!silent) showToast('Sincronizado com o Google Sheets.', 'success');
+      } catch (err) {
+        setSyncStatus('error', 'Erro Rede (Local)');
+        if (!silent) showToast('Falha na ligação ao Google Sheets. Alterações mantidas em fila local.', 'error');
+      } finally {
+        state.isSyncing = false;
+      }
+    }
+
+    async function forcePushAllToCloud() {
+      if (!state.scriptUrl) { showToast('Configure primeiro o URL do Apps Script.', 'error'); return; }
+      const ops = [];
+      state.records.forEach(r => ops.push({ type: 'upsertRecord', data: r }));
+      state.materialRecords.forEach(m => ops.push({ type: 'upsertMaterial', data: m }));
+      state.surgeonHabits.forEach(h => ops.push({ type: 'upsertHabit', data: h }));
+      state.syncQueue = ops;
+      saveSyncQueue();
+      await syncWithCloud(false);
+    }
+
+    /* ==========================================================================
+       6. FOTOS, CRUD & MATERIAIS
+       ========================================================================== */
     function compressImageFile(file, maxWidth = 820, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1043,7 +1443,7 @@
     function renderFormPhotos() {
       const container = $('#formPhotosGrid');
       if (!state.formPhotos.length) {
-        container.innerHTML = `<div id="emptyPhotoDropzone" class="col-span-full py-5 px-4 rounded-xl text-center text-xs cursor-pointer transition hover:bg-blue-500/10" style="color: var(--text-secondary);">Ainda sem fotografias neste registo. Clique aqui ou em <strong>"Escolher / Tirar Fotos"</strong> para anexar imagens.</div>`;
+        container.innerHTML = `<div id="emptyPhotoDropzone" class="col-span-full py-5 px-4 rounded-xl text-center text-xs cursor-pointer transition hover:bg-blue-500/10" style="color: var(--text-secondary);">Ainda sem fotografias neste registo. Clique aqui ou em <strong>"Escolher / Tirar Fotos"</strong>.</div>`;
         const dz = $('#emptyPhotoDropzone');
         if (dz) dz.addEventListener('click', () => $('#fieldPhotosInput').click());
         return;
@@ -1056,7 +1456,7 @@
               class="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-black/70 hover:bg-red-600 text-white text-xs font-bold flex items-center justify-center transition cursor-pointer">✕</button>
           </div>
           <input type="text" data-photo-caption="${idx}" value="${escapeHTML(photo.legenda || '')}"
-            placeholder="Legenda (ex.: Mesa de instrumentação, Caixa implantes...)"
+            placeholder="Legenda (ex.: Mesa de instrumentação...)"
             class="macos-input w-full px-2.5 py-1.5 rounded-lg text-xs" />
         </div>`).join('');
     }
@@ -1067,141 +1467,59 @@
       openModal('photoLightboxModal');
     }
 
-    async function callGoogleScript(action, payload = null) {
-      if (!state.scriptUrl) return null;
-      setSyncStatus('syncing', 'A sincronizar...');
-      try {
-        if (action === 'list') {
-          const res = await fetch(`${state.scriptUrl}?action=list`, { method: 'GET', redirect: 'follow' });
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || 'Erro ao ler dados.');
-          setSyncStatus('synced', 'Sincronizado');
-          return data;
-        } else {
-          const res = await fetch(state.scriptUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action,
-              record: payload,
-              habit: payload,
-              id: payload?.id || payload,
-              cirurgiao: typeof payload === 'string' ? payload : payload?.cirurgiao
-            })
-          });
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || 'Erro remoto.');
-          setSyncStatus('synced', 'Sincronizado');
-          return data;
-        }
-      } catch (err) {
-        setSyncStatus('error', 'Erro Rede (Local)');
-        throw err;
-      }
-    }
-
-    async function syncFromCloud(silent = false) {
-      if (!state.scriptUrl) {
-        setSyncStatus('local', 'Modo Local');
-        if (!silent) showToast('Configure o URL do Apps Script nas Definições para sincronizar na nuvem.');
-        return;
-      }
-      try {
-        const remote = await callGoogleScript('list');
-        if (remote && Array.isArray(remote.records)) {
-          state.records = remote.records.map(r => ({
-            ...r,
-            materiais: normalizeMaterials(r.materiais),
-            fotos: normalizePhotos(r.fotos)
-          }));
-          saveLocalRecords();
-        }
-        if (remote && Array.isArray(remote.surgeonHabits)) {
-          state.surgeonHabits = remote.surgeonHabits;
-          saveLocalHabits();
-        }
-        if (remote && Array.isArray(remote.materialRecords)) {
-          state.materialRecords = remote.materialRecords;
-          saveLocalMaterial();
-        }
-        mergeSpecialtiesList(Array.isArray(remote?.specialties) ? remote.specialties : []);
-        refreshUI();
-        if (!silent) showToast('Sincronizado com a Google Drive.', 'success');
-      } catch (_) {
-        if (!silent) showToast('Falha na ligação à Drive. A usar cache local.', 'error');
-      }
-    }
-
-    /* ==========================================================================
-       4. CRUD DE REGISTOS & MATERIAL POR CIRURGIA
-       ========================================================================== */
     async function saveRecord(recordData, surgeonHabitsText, isEdit) {
+      recordData.updatedAt = nowISO();
       if (isEdit) {
         const idx = state.records.findIndex(r => r.id === recordData.id);
         if (idx !== -1) state.records[idx] = recordData;
       } else {
         state.records.unshift(recordData);
       }
-      await addNewSpecialty(recordData.especialidade, true);
-      await upsertSurgeonHabit(recordData.cirurgiao, recordData.especialidade, surgeonHabitsText, true);
+      await addNewSpecialty(recordData.especialidade);
+      upsertSurgeonHabit(recordData.cirurgiao, recordData.especialidade, surgeonHabitsText, true);
       saveLocalRecords();
       refreshUI();
       closeModal('formModal');
+      enqueueSync('upsertRecord', recordData);
       showToast(isEdit ? 'Registo atualizado.' : 'Novo registo guardado.', 'success');
-      if (state.scriptUrl) {
-        try { await callGoogleScript(isEdit ? 'update' : 'create', recordData); }
-        catch (_) { showToast('Guardado localmente (sem ligação à Drive).', 'error'); }
-      }
     }
 
     async function saveMaterialRecord(matData, isEdit) {
+      matData.updatedAt = nowISO();
       if (isEdit) {
         const idx = state.materialRecords.findIndex(m => m.id === matData.id);
         if (idx !== -1) state.materialRecords[idx] = matData;
       } else {
         state.materialRecords.unshift(matData);
       }
-      await addNewSpecialty(matData.especialidade, true);
+      await addNewSpecialty(matData.especialidade);
       saveLocalMaterial();
       refreshUI();
       closeModal('materialFormModal');
+      enqueueSync('upsertMaterial', matData);
       showToast(isEdit ? 'Protocolo de material atualizado.' : 'Novo protocolo de material guardado.', 'success');
-      if (state.scriptUrl) {
-        try { await callGoogleScript(isEdit ? 'updateMaterial' : 'createMaterial', matData); }
-        catch (_) { showToast('Guardado localmente (sem ligação à Drive).', 'error'); }
-      }
     }
 
-    async function deleteRecord(id) {
+    function deleteRecord(id) {
       state.records = state.records.filter(r => r.id !== id);
       saveLocalRecords();
       refreshUI();
       closeModal('confirmModal');
       closeModal('detailModal');
+      enqueueSync('deleteRecord', { id });
       showToast('Registo eliminado.');
-      if (state.scriptUrl) {
-        try { await callGoogleScript('delete', id); }
-        catch (_) { showToast('Eliminado localmente (falha remota).', 'error'); }
-      }
     }
 
-    async function deleteMaterialRecord(id) {
+    function deleteMaterialRecord(id) {
       state.materialRecords = state.materialRecords.filter(m => m.id !== id);
       saveLocalMaterial();
       refreshUI();
       closeModal('confirmModal');
       closeModal('materialDetailModal');
+      enqueueSync('deleteMaterial', { id });
       showToast('Protocolo de material eliminado.');
-      if (state.scriptUrl) {
-        try { await callGoogleScript('deleteMaterial', id); }
-        catch (_) { showToast('Eliminado localmente (falha remota).', 'error'); }
-      }
     }
 
-    /* ==========================================================================
-       5. MATERIAIS DINÂMICOS (FORMULÁRIO DE REGISTOS CIRÚRGICOS)
-       ========================================================================== */
     function addMaterialRow(item = { nome: '', qtd: '1', nota: '' }) {
       const container = $('#materialsRowsContainer');
       const row = document.createElement('div');
@@ -1235,7 +1553,7 @@
     }
 
     /* ==========================================================================
-       6. PESQUISA, FILTROS & RENDERIZAÇÃO POR SEPARADOR
+       7. FILTROS & RENDERIZAÇÃO
        ========================================================================== */
     function renderSpecialtyFormSelect(selectedValue = '') {
       const select = $('#fieldSpecialtySelect');
@@ -1296,18 +1614,11 @@
         if (q) {
           let hay = '';
           if (isMaterial) {
-            hay = [
-              r.cirurgia, r.especialidade, r.cirurgiao, r.hospital, r.anestesia, r.posicionamento,
-              r.instrumental, r.materialArmazem, r.materialEsterilizacao, r.implantes, r.fiosSutura, r.penso, r.observacoes
-            ].join(' ').toLowerCase();
+            hay = [r.cirurgia, r.especialidade, r.cirurgiao, r.hospital, r.anestesia, r.posicionamento, r.instrumental, r.materialArmazem, r.materialEsterilizacao, r.implantes, r.fiosSutura, r.penso, r.observacoes].join(' ').toLowerCase();
           } else {
             const matStr = (r.materiais || []).map(m => `${m.nome} ${m.nota}`).join(' ');
             const habitObj = findSurgeonHabit(r.cirurgiao);
-            hay = [
-              r.cirurgia, r.especialidade, r.cirurgiao, r.hospital, r.abordagemOuVia,
-              r.posicionamento, r.duracao, matStr, r.resumoCirurgia, r.notas, r.tags,
-              habitObj ? habitObj.habitos : ''
-            ].join(' ').toLowerCase();
+            hay = [r.cirurgia, r.especialidade, r.cirurgiao, r.hospital, r.abordagemOuVia, r.posicionamento, r.duracao, matStr, r.resumoCirurgia, r.notas, r.tags, habitObj ? habitObj.habitos : ''].join(' ').toLowerCase();
           }
           if (!hay.includes(q)) return false;
         }
@@ -1324,14 +1635,16 @@
       return filtered;
     }
 
+    function updateNavCounts() {
+      $('#navCountCirurgias').textContent = state.records.length;
+      $('#navCountMaterial').textContent = state.materialRecords.length;
+      $('#navCountMedicos').textContent = state.surgeonHabits.length;
+    }
+
     function renderCards() {
-      $('#tabCountCirurgias').textContent = state.records.length;
-      $('#tabCountMaterial').textContent = state.materialRecords.length;
-
+      updateNavCounts();
       const grid = $('#recordsGrid');
-      const isMat = state.activeTab === 'material';
-      $('#btnNewRecordLabel').textContent = isMat ? 'Novo Material' : 'Novo Registo';
-
+      const isMat = state.activeNav === 'material';
       const items = getFilteredRecords(isMat ? state.materialRecords : state.records, isMat);
       $('#resultsCount').textContent = `${items.length} ${items.length === 1 ? 'registo encontrado' : 'registos encontrados'}`;
 
@@ -1339,7 +1652,7 @@
         grid.innerHTML = `
           <div class="col-span-full macos-card rounded-2xl p-12 text-center border-dashed">
             <h3 class="text-base font-bold mb-1">${isMat ? 'Sem protocolos de material' : 'Nenhum registo encontrado'}</h3>
-            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">${isMat ? 'Clique em "Novo Material" para criar o primeiro protocolo por cirurgia.' : 'Crie um novo registo técnico ou limpe os filtros de pesquisa atuais.'}</p>
+            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">${isMat ? 'Clique em "Novo Material" para criar o primeiro protocolo.' : 'Crie um novo registo técnico ou limpe os filtros atuais.'}</p>
           </div>`;
         return;
       }
@@ -1352,17 +1665,13 @@
               class="material-card macos-card rounded-2xl p-5 flex flex-col justify-between gap-3.5 cursor-pointer">
               <div>
                 <div class="flex items-center justify-between gap-2">
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                    ${escapeHTML(m.especialidade)}
-                  </span>
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${escapeHTML(m.especialidade)}</span>
                   <span class="text-xs" style="color: var(--text-muted);">${formatDatePT(m.dataRegisto)}</span>
                 </div>
                 <h3 class="text-base font-bold mt-2.5 leading-snug">${escapeHTML(m.cirurgia)}</h3>
                 ${m.hospital ? `<div class="text-xs font-medium text-blue-600 dark:text-blue-400 mt-1">${escapeHTML(m.hospital)}</div>` : ''}
                 ${m.cirurgiao ? `<div class="text-xs mt-1" style="color: var(--text-secondary);">${escapeHTML(m.cirurgiao)}</div>` : ''}
-                <div class="flex flex-wrap gap-1.5 mt-2">
-                  ${m.anestesia ? `<span class="macos-subtle px-2 py-0.5 rounded text-xs" style="color: var(--text-muted);">Anest.: ${escapeHTML(m.anestesia)}</span>` : ''}
-                </div>
+                ${m.anestesia ? `<div class="mt-2"><span class="macos-subtle px-2 py-0.5 rounded text-xs" style="color: var(--text-muted);">Anest.: ${escapeHTML(m.anestesia)}</span></div>` : ''}
               </div>
               <div class="macos-subtle px-3 py-2 rounded-xl flex items-center justify-between text-xs">
                 <span style="color: var(--text-secondary);">Secções preenchidas</span>
@@ -1393,10 +1702,10 @@
                 <span class="text-xs" style="color: var(--text-muted);">${formatDatePT(r.dataRegisto)}</span>
               </div>
               <h3 class="text-base font-bold mt-2.5 leading-snug">${escapeHTML(r.cirurgia)}</h3>
-              ${r.hospital ? `<div class="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-1.5"><span>${escapeHTML(r.hospital)}</span></div>` : ''}
+              ${r.hospital ? `<div class="text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-1.5">${escapeHTML(r.hospital)}</div>` : ''}
               <div class="flex flex-wrap items-center justify-between gap-1.5 mt-1.5">
                 <span class="text-xs sm:text-sm" style="color: var(--text-secondary);">${escapeHTML(r.cirurgiao)}</span>
-                ${hasHabits ? `<span title="Este cirurgião tem hábitos gerais registados" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">★ Hábitos</span>` : ''}
+                ${hasHabits ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">★ Hábitos</span>` : ''}
               </div>
               <div class="flex flex-wrap gap-1.5 mt-2">
                 ${r.abordagemOuVia ? `<span class="macos-subtle inline-block px-2 py-0.5 rounded text-xs" style="color: var(--text-muted);">${escapeHTML(r.abordagemOuVia)}</span>` : ''}
@@ -1420,24 +1729,50 @@
       }).join('');
     }
 
+    function renderSurgeonHabitsList() {
+      updateNavCounts();
+      const container = $('#surgeonHabitsList');
+      const query = $('#habitSearchInput').value.trim().toLowerCase();
+      const list = state.surgeonHabits
+        .filter(h => !query || `${h.cirurgiao} ${h.especialidade} ${h.habitos}`.toLowerCase().includes(query))
+        .sort((a, b) => a.cirurgiao.localeCompare(b.cirurgiao, 'pt'));
+      if (!list.length) {
+        container.innerHTML = `<p class="col-span-full text-xs sm:text-sm py-8 text-center macos-card rounded-2xl" style="color: var(--text-muted);">Nenhum perfil de hábitos encontrado.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(h => `
+        <div class="macos-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <strong class="text-sm">${escapeHTML(h.cirurgiao)}</strong>
+              ${h.especialidade ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${escapeHTML(h.especialidade)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-habit-edit="${escapeHTML(h.cirurgiao)}" class="macos-subtle px-2.5 py-1 rounded-lg text-xs font-medium hover:opacity-80 cursor-pointer">Editar</button>
+              <button type="button" data-habit-del="${escapeHTML(h.cirurgiao)}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-500/15 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer">Remover</button>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed" style="color: var(--text-secondary);">${escapeHTML(h.habitos)}</p>
+        </div>`).join('');
+    }
+
     function refreshUI() {
       populateFilterOptions();
-      renderCards();
+      updateNavCounts();
+      if (state.activeNav === 'medicos') renderSurgeonHabitsList();
+      else if (state.activeNav === 'cirurgias' || state.activeNav === 'material') renderCards();
     }
 
     /* ==========================================================================
-       7. MODAIS
+       8. MODAIS
        ========================================================================== */
     function openModal(id) {
       const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
+      el.classList.remove('hidden'); el.classList.add('flex');
     }
-
     function closeModal(id) {
       const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
+      el.classList.add('hidden'); el.classList.remove('flex');
     }
 
     function syncSurgeonHabitsFieldInForm() {
@@ -1472,15 +1807,12 @@
         const existingHabit = findSurgeonHabit(record.cirurgiao);
         $('#fieldSurgeonHabits').value = existingHabit ? existingHabit.habitos : '';
         $('#surgeonHabitStatus').textContent = existingHabit ? 'Perfil carregado' : '';
-        const mats = record.materiais && record.materiais.length ? record.materiais : [{ nome: '', qtd: '1', nota: '' }];
-        mats.forEach(m => addMaterialRow(m));
+        (record.materiais && record.materiais.length ? record.materiais : [{ nome: '', qtd: '1', nota: '' }]).forEach(m => addMaterialRow(m));
       } else {
         $('#formModalTitle').textContent = 'Novo Registo Cirúrgico';
         $('#fieldId').value = '';
         $('#fieldDate').value = todayISO();
-        $('#fieldHospital').value = '';
         renderSpecialtyFormSelect('');
-        $('#fieldSurgeonHabits').value = '';
         $('#surgeonHabitStatus').textContent = '';
         renderFormPhotos();
         addMaterialRow();
@@ -1532,7 +1864,7 @@
         : `<p class="text-xs sm:text-sm" style="color: var(--text-muted);">Nenhum material registado.</p>`;
 
       const photosHtml = photos.length
-        ? `<div class="macos-subtle rounded-xl p-4"><h4 class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">Fotografias de Referência (${photos.length})</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${photos.map((p, idx) => `<figure class="macos-card rounded-xl overflow-hidden cursor-zoom-in group" data-lightbox-idx="${idx}"><div class="aspect-video bg-black/10 overflow-hidden"><img src="${p.dataUrl}" alt="${escapeHTML(p.legenda || 'Fotografia ' + (idx + 1))}" class="w-full h-full object-cover" /></div>${p.legenda ? `<figcaption class="px-3 py-2 text-xs font-medium">${escapeHTML(p.legenda)}</figcaption>` : ''}</figure>`).join('')}</div></div>`
+        ? `<div class="macos-subtle rounded-xl p-4"><h4 class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">Fotografias de Referência (${photos.length})</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${photos.map((p, idx) => `<figure class="macos-card rounded-xl overflow-hidden cursor-zoom-in" data-lightbox-idx="${idx}"><div class="aspect-video bg-black/10 overflow-hidden"><img src="${p.dataUrl}" alt="${escapeHTML(p.legenda || 'Fotografia ' + (idx + 1))}" class="w-full h-full object-cover" /></div>${p.legenda ? `<figcaption class="px-3 py-2 text-xs font-medium">${escapeHTML(p.legenda)}</figcaption>` : ''}</figure>`).join('')}</div></div>`
         : '';
 
       $('#detailBody').innerHTML = `
@@ -1608,41 +1940,8 @@
       openModal('materialDetailModal');
     }
 
-    function renderSurgeonHabitsList() {
-      const container = $('#surgeonHabitsList');
-      const query = $('#habitSearchInput').value.trim().toLowerCase();
-      const list = state.surgeonHabits
-        .filter(h => !query || `${h.cirurgiao} ${h.especialidade} ${h.habitos}`.toLowerCase().includes(query))
-        .sort((a, b) => a.cirurgiao.localeCompare(b.cirurgiao, 'pt'));
-      if (!list.length) {
-        container.innerHTML = `<p class="text-xs sm:text-sm py-4 text-center" style="color: var(--text-muted);">Nenhum perfil de hábitos encontrado.</p>`;
-        return;
-      }
-      container.innerHTML = list.map(h => `
-        <div class="macos-card rounded-xl p-4 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <strong class="text-sm">${escapeHTML(h.cirurgiao)}</strong>
-              ${h.especialidade ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${escapeHTML(h.especialidade)}</span>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-habit-edit="${escapeHTML(h.cirurgiao)}" class="macos-subtle px-2.5 py-1 rounded-lg text-xs font-medium hover:opacity-80 cursor-pointer">Editar</button>
-              <button type="button" data-habit-del="${escapeHTML(h.cirurgiao)}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-500/15 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer">Remover</button>
-            </div>
-          </div>
-          <p class="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed" style="color: var(--text-secondary);">${escapeHTML(h.habitos)}</p>
-        </div>`).join('');
-    }
-
-    function openSurgeonsModal() {
-      $('#surgeonHabitForm').reset();
-      $('#habitSearchInput').value = '';
-      renderSurgeonHabitsList();
-      openModal('surgeonsModal');
-    }
-
     /* ==========================================================================
-       8. EXPORTAÇÃO, IMPORTAÇÃO & TEMA
+       9. EXPORTAÇÃO, IMPORTAÇÃO & TEMA
        ========================================================================== */
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
@@ -1653,7 +1952,7 @@
 
     function exportJSON() {
       const backup = {
-        exportedAt: new Date().toISOString(),
+        exportedAt: nowISO(),
         records: state.records,
         materialRecords: state.materialRecords,
         surgeonHabits: state.surgeonHabits,
@@ -1675,15 +1974,24 @@
       showToast('Ficheiro CSV (Excel) exportado.');
     }
 
-    function initTheme() { document.documentElement.setAttribute('data-theme', localStorage.getItem(STORAGE_KEYS.THEME) || 'light'); }
+    function applyThemeLabel() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const lbl = $('#sidebarThemeLabel');
+      if (lbl) lbl.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
+    }
+    function initTheme() {
+      document.documentElement.setAttribute('data-theme', localStorage.getItem(STORAGE_KEYS.THEME) || 'light');
+      applyThemeLabel();
+    }
     function toggleTheme() {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem(STORAGE_KEYS.THEME, next);
+      applyThemeLabel();
     }
 
     /* ==========================================================================
-       9. INICIALIZAÇÃO & EVENT LISTENERS
+       10. INICIALIZAÇÃO
        ========================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
@@ -1692,35 +2000,43 @@
 
       if (state.scriptUrl) {
         $('#appsScriptUrlInput').value = state.scriptUrl;
-        syncFromCloud(true);
+        syncWithCloud(true);
       } else {
         setSyncStatus('local', 'Modo Local');
       }
 
-      // Separadores (Tabs)
-      $$('[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          $$('[data-tab]').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.activeTab = btn.dataset.tab;
-          renderCards();
+      // Navegação (Sidebar Desktop + Bottom Nav Mobile)
+      $$('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchNav(btn.dataset.nav));
+      });
+
+      // Cartões colapsáveis nas Configurações
+      $$('[data-settings-card] .settings-card-header').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          hdr.closest('[data-settings-card]').classList.toggle('open');
         });
       });
 
       $('#btnThemeToggle').addEventListener('click', toggleTheme);
+      $('#btnSidebarTheme').addEventListener('click', toggleTheme);
+      $('#btnConfigThemeToggle').addEventListener('click', toggleTheme);
+
       $('#btnNewRecord').addEventListener('click', () => {
-        if (state.activeTab === 'material') openMaterialForm();
+        if (state.activeNav === 'material') openMaterialForm();
         else openRecordForm();
       });
-      $('#btnSurgeonsHabits').addEventListener('click', openSurgeonsModal);
-      $('#btnSyncNow').addEventListener('click', () => syncFromCloud(false));
-      $('#btnSettings').addEventListener('click', () => openModal('settingsModal'));
-      $('#syncStatusBadge').addEventListener('click', () => openModal('settingsModal'));
+
+      $('#btnSyncNow').addEventListener('click', () => syncWithCloud(false));
+      $('#btnConfigSyncNow').addEventListener('click', () => syncWithCloud(false));
+      $('#btnForcePushAll').addEventListener('click', forcePushAllToCloud);
+      $('#syncStatusBadge').addEventListener('click', () => switchNav('config'));
+      $('#sidebarSyncBadge').addEventListener('click', () => switchNav('config'));
+      $('#btnSaveUrl').addEventListener('click', testCloudConnection);
 
       let searchTimer;
       $('#searchInput').addEventListener('input', () => {
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(renderCards, 160);
+        searchTimer = setTimeout(renderCards, 150);
       });
       $('#filterHospital').addEventListener('change', renderCards);
       $('#filterSpecialty').addEventListener('change', renderCards);
@@ -1747,7 +2063,7 @@
       async function handleCreateNewSpecialty() {
         const raw = $('#fieldNewSpecialtyInput').value.trim();
         if (!raw) { showToast('Escreva o nome da nova especialidade.', 'error'); return; }
-        const savedSpec = await addNewSpecialty(raw, true);
+        const savedSpec = await addNewSpecialty(raw);
         renderSpecialtyFormSelect(savedSpec);
         populateFilterOptions();
         showToast(`Especialidade "${savedSpec}" guardada.`, 'success');
@@ -1755,7 +2071,7 @@
       $('#btnConfirmNewSpecialty').addEventListener('click', handleCreateNewSpecialty);
       $('#fieldNewSpecialtyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateNewSpecialty(); } });
 
-      // Interação com cartões (ambos os tipos)
+      // Interação com cartões
       $('#recordsGrid').addEventListener('click', (e) => {
         const matBtn = e.target.closest('[data-mat-action]');
         if (matBtn) {
@@ -1800,8 +2116,7 @@
       });
       $('#fieldPhotosInput').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
-        const toProcess = files.slice(0, 4 - state.formPhotos.length);
-        for (const file of toProcess) {
+        for (const file of files.slice(0, 4 - state.formPhotos.length)) {
           try { state.formPhotos.push({ dataUrl: await compressImageFile(file), legenda: '' }); }
           catch (_) { showToast(`Erro ao processar ${file.name}.`, 'error'); }
         }
@@ -1828,7 +2143,7 @@
         if (specialtyVal === NEW_SPECIALTY_VALUE) {
           const newSpec = $('#fieldNewSpecialtyInput').value.trim();
           if (!newSpec) { showToast('Escreva o nome da nova especialidade.', 'error'); return; }
-          specialtyVal = await addNewSpecialty(newSpec, true);
+          specialtyVal = await addNewSpecialty(newSpec);
         }
         const recordData = {
           id: existingId || generateId('REC'),
@@ -1929,16 +2244,16 @@
         const spec = $('#habitSurgeonSpecialty').value.trim();
         const text = $('#habitSurgeonText').value.trim();
         if (!name || !text) return;
-        if (spec) await addNewSpecialty(spec, true);
-        await upsertSurgeonHabit(name, spec, text, true);
+        if (spec) await addNewSpecialty(spec);
+        upsertSurgeonHabit(name, spec, text, true);
         $('#surgeonHabitForm').reset();
         renderSurgeonHabitsList();
-        refreshUI();
+        populateFilterOptions();
         showToast(`Hábitos de ${name} guardados.`, 'success');
       });
       $('#btnClearHabitForm').addEventListener('click', () => $('#surgeonHabitForm').reset());
       $('#habitSearchInput').addEventListener('input', renderSurgeonHabitsList);
-      $('#surgeonHabitsList').addEventListener('click', async (e) => {
+      $('#surgeonHabitsList').addEventListener('click', (e) => {
         const editBtn = e.target.closest('[data-habit-edit]');
         if (editBtn) {
           const item = findSurgeonHabit(editBtn.dataset.habitEdit);
@@ -1946,31 +2261,27 @@
             $('#habitSurgeonName').value = item.cirurgiao;
             $('#habitSurgeonSpecialty').value = item.especialidade || '';
             $('#habitSurgeonText').value = item.habitos;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
           }
           return;
         }
         const delBtn = e.target.closest('[data-habit-del]');
         if (delBtn) {
           const name = delBtn.dataset.habitDel;
-          await upsertSurgeonHabit(name, '', '', true);
+          upsertSurgeonHabit(name, '', '', true);
           renderSurgeonHabitsList();
-          refreshUI();
+          populateFilterOptions();
           showToast(`Hábitos de ${name} removidos.`);
         }
       });
 
-      // Definições & Backup
-      $('#btnSaveUrl').addEventListener('click', () => {
-        state.scriptUrl = $('#appsScriptUrlInput').value.trim();
-        localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, state.scriptUrl);
-        syncFromCloud(false);
-      });
+      // Backup / Reset
       $('#btnResetDemoData').addEventListener('click', () => {
         state.records = [...DEMO_RECORDS];
         state.surgeonHabits = [...DEMO_SURGEON_HABITS];
         mergeSpecialtiesList([]);
         saveLocalRecords(); saveLocalHabits();
-        refreshUI(); closeModal('settingsModal');
+        refreshUI();
         showToast('Exemplos clínicos repostos.', 'success');
       });
       $('#btnExportJson').addEventListener('click', exportJSON);
@@ -1991,7 +2302,6 @@
             mergeSpecialtiesList(Array.isArray(parsed.specialties) ? parsed.specialties : []);
             saveLocalRecords();
             refreshUI();
-            closeModal('settingsModal');
             showToast(`${state.records.length} registos importados.`, 'success');
           } catch (_) {
             showToast('Ficheiro JSON inválido.', 'error');
@@ -2002,14 +2312,18 @@
       });
 
       $$('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
-      ['formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'settingsModal', 'confirmModal', 'surgeonsModal', 'photoLightboxModal'].forEach(id => {
+      ['formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'confirmModal', 'photoLightboxModal'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          ['photoLightboxModal', 'formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'settingsModal', 'confirmModal', 'surgeonsModal'].forEach(closeModal);
+          ['photoLightboxModal', 'formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'confirmModal'].forEach(closeModal);
         }
+      });
+
+      window.addEventListener('online', () => {
+        if (state.scriptUrl && state.syncQueue.length > 0) syncWithCloud(true);
       });
     });
   </script>
