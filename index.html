@@ -97,6 +97,79 @@
       box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.16);
     }
 
+    /* Rich text editor styles for Material por Cirurgia */
+    .rich-editor-wrap {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .rich-editor-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.16);
+    }
+    .rich-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.35rem 0.5rem;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+    .rich-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.7rem;
+      height: 1.65rem;
+      padding: 0 0.4rem;
+      border-radius: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .rich-btn:hover {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    .rich-content {
+      min-height: 76px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .rich-content:empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .rich-content p { margin: 0 0 0.35rem 0; }
+    .rich-content p:last-child { margin-bottom: 0; }
+    .rich-content ul, .rich-view ul {
+      list-style-type: disc;
+      padding-left: 1.35rem;
+      margin: 0.2rem 0 0.4rem 0;
+    }
+    .rich-content ol, .rich-view ol {
+      list-style-type: decimal;
+      padding-left: 1.35rem;
+      margin: 0.2rem 0 0.4rem 0;
+    }
+    .rich-content li, .rich-view li { margin-bottom: 0.15rem; }
+    .rich-view p { margin: 0 0 0.35rem 0; }
+    .rich-view p:last-child { margin-bottom: 0; }
+
     /* Sidebar & Mobile Nav items */
     .nav-item {
       display: flex;
@@ -152,20 +225,14 @@
       color: var(--text-primary);
       text-align: left;
     }
-    .settings-chevron {
-      transition: transform 0.2s ease;
-    }
-    .settings-card.open .settings-chevron {
-      transform: rotate(180deg);
-    }
+    .settings-chevron { transition: transform 0.2s ease; }
+    .settings-card.open .settings-chevron { transform: rotate(180deg); }
     .settings-card-body {
       display: none;
       padding: 0 1.25rem 1.25rem 1.25rem;
       border-top: 1px solid var(--border-color);
     }
-    .settings-card.open .settings-card-body {
-      display: block;
-    }
+    .settings-card.open .settings-card-body { display: block; }
 
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -173,7 +240,6 @@
     }
     .animate-pulse-dot { animation: pulseDot 1.1s infinite; }
 
-    /* Layout shell */
     @media (min-width: 1024px) {
       .app-main-wrap { margin-left: var(--sidebar-w); }
     }
@@ -201,9 +267,7 @@
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- ========================================================================
-       SIDEBAR DESKTOP (ESTILO GESTÃO DE HORAS / macOS)
-       ======================================================================== -->
+  <!-- SIDEBAR DESKTOP -->
   <aside id="desktopSidebar" class="macos-sidebar hidden lg:flex flex-col fixed top-0 left-0 bottom-0 z-40" style="width: var(--sidebar-w);">
     <div class="p-5 border-b flex items-center gap-3" style="border-color: var(--border-color);">
       <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center shadow-sm shrink-0">
@@ -275,9 +339,7 @@
     </div>
   </aside>
 
-  <!-- ========================================================================
-       CONTENTOR PRINCIPAL
-       ======================================================================== -->
+  <!-- CONTENTOR PRINCIPAL -->
   <div class="app-main-wrap min-h-screen flex flex-col">
 
     <!-- HEADER SUPERIOR -->
@@ -335,9 +397,7 @@
     <!-- ÁREA PRINCIPAL -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 pb-24 lg:pb-12">
 
-      <!-- ====================================================================
-           VISTA 1 & 2: REGISTOS CIRÚRGICOS / MATERIAL POR CIRURGIA
-           ==================================================================== -->
+      <!-- VISTA 1 & 2: REGISTOS / MATERIAL -->
       <div id="listView">
         <div id="privacyBanner" class="mb-4 px-4 py-2.5 rounded-2xl text-xs border flex items-start gap-2.5 bg-blue-500/10 border-blue-500/20" style="color: var(--text-secondary);">
           <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -346,7 +406,6 @@
           <span><strong>Privacidade Clínica (Zero PII):</strong> Registe apenas protocolos técnicos, materiais e preferências profissionais. Nunca introduza dados identificativos de doentes.</span>
         </div>
 
-        <!-- Barra de Pesquisa e Filtros -->
         <section id="filtersSection" class="macos-card rounded-2xl p-3.5 sm:p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
           <div class="relative sm:col-span-2 lg:col-span-4">
             <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -394,13 +453,10 @@
           <span id="resultsCount">0 registos encontrados</span>
         </div>
 
-        <!-- Grelha de Cartões -->
         <section id="recordsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-live="polite"></section>
       </div>
 
-      <!-- ====================================================================
-           VISTA 3: MÉDICOS & HÁBITOS GERAIS
-           ==================================================================== -->
+      <!-- VISTA 3: MÉDICOS & HÁBITOS -->
       <div id="medicosView" class="hidden space-y-5">
         <form id="surgeonHabitForm" class="macos-card rounded-2xl p-5 space-y-4">
           <div class="flex items-center justify-between">
@@ -446,12 +502,8 @@
         </div>
       </div>
 
-      <!-- ====================================================================
-           VISTA 4: CONFIGURAÇÕES (CARTÕES COLAPSÁVEIS + SYNC GOOGLE SHEETS)
-           ==================================================================== -->
+      <!-- VISTA 4: CONFIGURAÇÕES -->
       <div id="configView" class="hidden space-y-4 max-w-3xl">
-
-        <!-- Cartão 1: Sincronização Google Sheets -->
         <div class="macos-card settings-card open rounded-2xl overflow-hidden" data-settings-card>
           <button type="button" class="settings-card-header">
             <div class="flex items-center gap-3">
@@ -491,7 +543,7 @@
               <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
                 class="macos-input w-full px-3 py-2.5 rounded-xl text-sm" />
               <p class="text-xs mt-1.5" style="color: var(--text-muted);">
-                Cole o URL terminado em <code>/exec</code> da sua folha de cálculo (usando o novo ficheiro <code>Codigo_caderno_cirurgico_v3.gs</code>). Deixe vazio para modo exclusivamente local.
+                Cole o URL terminado em <code>/exec</code> da sua folha de cálculo (usando o novo ficheiro <code>Codigo_caderno_cirurgico_v4.gs</code>). Deixe vazio para modo exclusivamente local.
               </p>
             </div>
 
@@ -511,7 +563,6 @@
           </div>
         </div>
 
-        <!-- Cartão 2: Cópias de Segurança & Exportação -->
         <div class="macos-card settings-card rounded-2xl overflow-hidden" data-settings-card>
           <button type="button" class="settings-card-header">
             <div class="flex items-center gap-3">
@@ -541,7 +592,6 @@
           </div>
         </div>
 
-        <!-- Cartão 3: Aparência & Dados de Exemplo -->
         <div class="macos-card settings-card rounded-2xl overflow-hidden" data-settings-card>
           <button type="button" class="settings-card-header">
             <div class="flex items-center gap-3">
@@ -569,14 +619,11 @@
             </button>
           </div>
         </div>
-
       </div>
     </main>
   </div>
 
-  <!-- ========================================================================
-       NAVEGAÇÃO INFERIOR MOBILE (ESTILO GESTÃO DE HORAS)
-       ======================================================================== -->
+  <!-- NAVEGAÇÃO INFERIOR MOBILE -->
   <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 macos-glass border-t flex items-center justify-around px-1"
     style="border-color: var(--border-color); padding-bottom: env(safe-area-inset-bottom);">
     <button type="button" class="mobile-nav-btn active" data-nav="cirurgias">
@@ -605,9 +652,7 @@
     </button>
   </nav>
 
-  <!-- ========================================================================
-       MODAL 1A: CRIAR / EDITAR REGISTO CIRÚRGICO
-       ======================================================================== -->
+  <!-- MODAL 1A: CRIAR / EDITAR REGISTO CIRÚRGICO -->
   <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
     role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
     <div class="macos-card w-full max-w-3xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -768,16 +813,14 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       MODAL 1B: CRIAR / EDITAR MATERIAL POR CIRURGIA
-       ======================================================================== -->
+  <!-- MODAL 1B: CRIAR / EDITAR MATERIAL POR CIRURGIA (COM EDITORES RICOS) -->
   <div id="materialFormModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
     role="dialog" aria-modal="true" aria-labelledby="materialFormModalTitle">
     <div class="macos-card w-full max-w-3xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
         <div>
           <h2 id="materialFormModalTitle" class="text-base sm:text-lg font-bold">Novo Protocolo de Material por Cirurgia</h2>
-          <p class="text-xs" style="color: var(--text-muted);">Anestesia, posicionamento, instrumental, armazém, esterilização, implantes, suturas e penso</p>
+          <p class="text-xs" style="color: var(--text-muted);">Use Enter para novos parágrafos e a barra de formatação para listas com bolinhas ou números</p>
         </div>
         <button type="button" data-close-modal="materialFormModal" class="macos-subtle w-8 h-8 rounded-lg flex items-center justify-center text-sm cursor-pointer" aria-label="Fechar">✕</button>
       </div>
@@ -814,61 +857,22 @@
 
         <hr style="border-color: var(--border-color);" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="matAnestesia" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Anestesia</label>
-            <input type="text" id="matAnestesia" placeholder="Ex.: Raquianestesia + Bloqueio femoral / Geral"
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
+        <div id="richMaterialFields" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div data-rich-field="matAnestesia" data-label="Anestesia" data-placeholder="Ex.: Raquianestesia + Bloqueio femoral / Geral..."></div>
+            <div data-rich-field="matPosicionamento" data-label="Posicionamento" data-placeholder="Ex.: Decúbito dorsal + suporte + garrote..."></div>
           </div>
-          <div>
-            <label for="matPosicionamento" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Posicionamento</label>
-            <input type="text" id="matPosicionamento" placeholder="Ex.: Decúbito dorsal + suporte + garrote..."
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm" />
+          <div data-rich-field="matInstrumental" data-label="Instrumental" data-placeholder="Caixas e tabuleiros de instrumental necessários..."></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div data-rich-field="matArmazem" data-label="Material Individual Armazém" data-placeholder="Luvas, batas, campos, aspiração, seringas..."></div>
+            <div data-rich-field="matEsterilizacao" data-label="Material Individual Esterilização" data-placeholder="Cabos, pinças avulsas, óticas, motores..."></div>
           </div>
-        </div>
-
-        <div>
-          <label for="matInstrumental" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Instrumental</label>
-          <textarea id="matInstrumental" rows="2" placeholder="Caixas e tabuleiros de instrumental necessários..."
-            class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="matArmazem" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Material Individual Armazém</label>
-            <textarea id="matArmazem" rows="3" placeholder="Luvas, batas, campos, aspiração, seringas..."
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
+          <div data-rich-field="matImplantes" data-label="Implantes" data-placeholder="Próteses, placas, parafusos, âncoras..."></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div data-rich-field="matFios" data-label="Fios de sutura" data-placeholder="Ex.: Vicryl 1, Vicryl 2-0, Monocryl 3-0, Agrafos..."></div>
+            <div data-rich-field="matPenso" data-label="Penso" data-placeholder="Compressas, penso impermeável, ligadura compressiva..."></div>
           </div>
-          <div>
-            <label for="matEsterilizacao" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Material Individual Esterilização</label>
-            <textarea id="matEsterilizacao" rows="3" placeholder="Cabos, pinças avulsas, óticas, motores..."
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
-          </div>
-        </div>
-
-        <div>
-          <label for="matImplantes" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Implantes</label>
-          <textarea id="matImplantes" rows="2" placeholder="Próteses, placas, parafusos, âncoras..."
-            class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="matFios" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Fios de sutura</label>
-            <textarea id="matFios" rows="2" placeholder="Ex.: Vicryl 1, Vicryl 2-0, Monocryl 3-0, Agrafos..."
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
-          </div>
-          <div>
-            <label for="matPenso" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Penso</label>
-            <textarea id="matPenso" rows="2" placeholder="Compressas, penso impermeável, ligadura compressiva..."
-              class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
-          </div>
-        </div>
-
-        <div>
-          <label for="matObservacoes" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Observações</label>
-          <textarea id="matObservacoes" rows="2" placeholder="Alertas, particularidades ou dicas de montagem..."
-            class="macos-input w-full px-3 py-2 rounded-xl text-sm"></textarea>
+          <div data-rich-field="matObservacoes" data-label="Observações" data-placeholder="Alertas, particularidades ou dicas de montagem..."></div>
         </div>
       </form>
 
@@ -881,9 +885,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       MODAL 2A: VISTA DE DETALHE & IMPRESSÃO (REGISTO CIRÚRGICO)
-       ======================================================================== -->
+  <!-- MODAL 2A: DETALHE REGISTO CIRÚRGICO -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
     role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <div id="detailDialog" class="macos-card w-full max-w-3xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -913,9 +915,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       MODAL 2B: VISTA DE DETALHE & IMPRESSÃO (MATERIAL POR CIRURGIA)
-       ======================================================================== -->
+  <!-- MODAL 2B: DETALHE MATERIAL POR CIRURGIA -->
   <div id="materialDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
     role="dialog" aria-modal="true" aria-labelledby="matDetailTitle">
     <div id="materialDetailDialog" class="macos-card w-full max-w-3xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -977,13 +977,9 @@
     </div>
   </div>
 
-  <!-- TOAST -->
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
   <script>
-    /* ==========================================================================
-       1. CONSTANTES E ESTADO GLOBAL
-       ========================================================================== */
     const STORAGE_KEYS = {
       RECORDS: 'caderno_cirurgico_records_v5',
       HABITS: 'caderno_cirurgico_habits_v5',
@@ -1037,8 +1033,14 @@
       }
     ];
 
+    const RICH_FIELD_IDS = [
+      'matAnestesia', 'matPosicionamento', 'matInstrumental',
+      'matArmazem', 'matEsterilizacao', 'matImplantes',
+      'matFios', 'matPenso', 'matObservacoes'
+    ];
+
     let state = {
-      activeNav: 'cirurgias', // 'cirurgias' | 'material' | 'medicos' | 'config'
+      activeNav: 'cirurgias',
       records: [],
       materialRecords: [],
       surgeonHabits: [],
@@ -1057,22 +1059,16 @@
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
 
-    /* ==========================================================================
-       2. UTILITÁRIOS
-       ========================================================================== */
     function generateId(prefix = 'REC') {
       return prefix + '-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     }
-
     function todayISO() { return new Date().toISOString().split('T')[0]; }
     function nowISO() { return new Date().toISOString(); }
-
     function formatDatePT(iso) {
       if (!iso) return '—';
       const parts = String(iso).split('-');
       return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
     }
-
     function formatTimePT(iso) {
       if (!iso) return 'Nunca';
       try {
@@ -1080,13 +1076,91 @@
         return d.toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       } catch (_) { return iso; }
     }
-
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
-
     function normalizeKey(str) { return String(str || '').trim().toLowerCase(); }
+
+    /* ==========================================================================
+       EDITORES RICOS (ENTER PARÁGRAFOS, BOLINHAS, NÚMEROS, NEGRITO, ITÁLICO)
+       ========================================================================== */
+    function initRichEditors() {
+      $$('[data-rich-field]').forEach(container => {
+        const id = container.dataset.richField;
+        const label = container.dataset.label;
+        const placeholder = container.dataset.placeholder || '';
+        container.innerHTML = `
+          <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">${escapeHTML(label)}</label>
+          <div class="rich-editor-wrap">
+            <div class="rich-toolbar" role="toolbar" aria-label="Formatação de ${escapeHTML(label)}">
+              <button type="button" class="rich-btn" data-cmd="bold" title="Negrito"><strong>N</strong></button>
+              <button type="button" class="rich-btn" data-cmd="italic" title="Itálico"><em>I</em></button>
+              <span class="w-px h-4 mx-0.5" style="background: var(--border-color);"></span>
+              <button type="button" class="rich-btn" data-cmd="insertUnorderedList" title="Lista com bolinhas">• Lista</button>
+              <button type="button" class="rich-btn" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+              <span class="w-px h-4 mx-0.5" style="background: var(--border-color);"></span>
+              <button type="button" class="rich-btn" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+            </div>
+            <div id="${id}" class="rich-content" contenteditable="true" data-placeholder="${escapeHTML(placeholder)}"></div>
+          </div>
+        `;
+        const editor = container.querySelector('.rich-content');
+        container.querySelectorAll('.rich-btn').forEach(btn => {
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // mantém foco no editor
+            editor.focus();
+            document.execCommand(btn.dataset.cmd, false, null);
+          });
+        });
+      });
+    }
+
+    function sanitizeRichHTML(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      if (!str) return '';
+      // Se for texto simples antigo (sem tags HTML), converte quebras de linha em <p>
+      const hasTags = /<\/?(p|br|ul|ol|li|b|strong|i|em|div|span)\b/i.test(str);
+      if (!hasTags) {
+        return str.split(/\r?\n/).map(line => `<p>${escapeHTML(line) || '<br>'}</p>`).join('');
+      }
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(str, 'text/html');
+      const allowed = new Set(['P', 'BR', 'UL', 'OL', 'LI', 'B', 'STRONG', 'I', 'EM', 'U', 'DIV']);
+      function clean(node) {
+        if (node.nodeType === Node.TEXT_NODE) return escapeHTML(node.textContent);
+        if (node.nodeType !== Node.ELEMENT_NODE) return '';
+        const tag = node.tagName.toUpperCase();
+        const inner = Array.from(node.childNodes).map(clean).join('');
+        if (!allowed.has(tag)) return inner;
+        if (tag === 'BR') return '<br>';
+        const lower = tag.toLowerCase();
+        return `<${lower}>${inner}</${lower}>`;
+      }
+      return Array.from(doc.body.childNodes).map(clean).join('');
+    }
+
+    function stripHTML(raw) {
+      if (!raw) return '';
+      const div = document.createElement('div');
+      div.innerHTML = String(raw);
+      return (div.textContent || div.innerText || '').trim();
+    }
+
+    function setRichValue(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = sanitizeRichHTML(value || '');
+    }
+
+    function getRichValue(id) {
+      const el = document.getElementById(id);
+      if (!el) return '';
+      const plain = stripHTML(el.innerHTML);
+      if (!plain) return '';
+      return sanitizeRichHTML(el.innerHTML);
+    }
 
     function showToast(message, type = 'default') {
       const container = $('#toastContainer');
@@ -1126,47 +1200,36 @@
       }
     }
 
-    /* ==========================================================================
-       3. NAVEGAÇÃO ENTRE PÁGINAS (SIDEBAR & MOBILE BOTTOM BAR)
-       ========================================================================== */
     function switchNav(view) {
       state.activeNav = view;
-      $$('[data-nav]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.nav === view);
-      });
-
-      const listView = $('#listView');
-      const medicosView = $('#medicosView');
-      const configView = $('#configView');
-      const btnNew = $('#btnNewRecord');
-
-      listView.classList.add('hidden');
-      medicosView.classList.add('hidden');
-      configView.classList.add('hidden');
+      $$('[data-nav]').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === view));
+      $('#listView').classList.add('hidden');
+      $('#medicosView').classList.add('hidden');
+      $('#configView').classList.add('hidden');
 
       if (view === 'cirurgias') {
-        listView.classList.remove('hidden');
-        btnNew.classList.remove('hidden');
+        $('#listView').classList.remove('hidden');
+        $('#btnNewRecord').classList.remove('hidden');
         $('#pageTitle').textContent = 'Registos Cirúrgicos';
         $('#pageSubtitle').textContent = 'Protocolos técnicos, materiais e preferências';
         $('#btnNewRecordLabel').textContent = 'Novo Registo';
         renderCards();
       } else if (view === 'material') {
-        listView.classList.remove('hidden');
-        btnNew.classList.remove('hidden');
+        $('#listView').classList.remove('hidden');
+        $('#btnNewRecord').classList.remove('hidden');
         $('#pageTitle').textContent = 'Material por Cirurgia';
         $('#pageSubtitle').textContent = 'Anestesia, instrumental, armazém, implantes e penso';
         $('#btnNewRecordLabel').textContent = 'Novo Material';
         renderCards();
       } else if (view === 'medicos') {
-        medicosView.classList.remove('hidden');
-        btnNew.classList.add('hidden');
+        $('#medicosView').classList.remove('hidden');
+        $('#btnNewRecord').classList.add('hidden');
         $('#pageTitle').textContent = 'Médicos & Hábitos Gerais';
         $('#pageSubtitle').textContent = 'Preferências transversais por cirurgião';
         renderSurgeonHabitsList();
       } else if (view === 'config') {
-        configView.classList.remove('hidden');
-        btnNew.classList.add('hidden');
+        $('#configView').classList.remove('hidden');
+        $('#btnNewRecord').classList.add('hidden');
         $('#pageTitle').textContent = 'Configurações';
         $('#pageSubtitle').textContent = 'Sincronização Google Sheets, cópias e aparência';
         $('#appsScriptUrlInput').value = state.scriptUrl;
@@ -1175,9 +1238,6 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    /* ==========================================================================
-       4. PERSISTÊNCIA LOCAL & FILA OFFLINE (SYNC QUEUE)
-       ========================================================================== */
     function loadLocalData() {
       try {
         const rawRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
@@ -1209,28 +1269,15 @@
       try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records)); }
       catch (_) { showToast('Aviso: limite de memória local atingido (reduza o nº de fotos).', 'error'); }
     }
-    function saveLocalMaterial() {
-      try { localStorage.setItem(STORAGE_KEYS.MATERIAL, JSON.stringify(state.materialRecords)); } catch (_) {}
-    }
-    function saveLocalHabits() {
-      try { localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.surgeonHabits)); } catch (_) {}
-    }
-    function saveSyncQueue() {
-      try { localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue)); } catch (_) {}
-    }
+    function saveLocalMaterial() { try { localStorage.setItem(STORAGE_KEYS.MATERIAL, JSON.stringify(state.materialRecords)); } catch (_) {} }
+    function saveLocalHabits() { try { localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.surgeonHabits)); } catch (_) {} }
+    function saveSyncQueue() { try { localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue)); } catch (_) {} }
 
     function enqueueSync(type, data) {
-      state.syncQueue.push({
-        opId: generateId('OP'),
-        type,
-        data,
-        timestamp: nowISO()
-      });
+      state.syncQueue.push({ opId: generateId('OP'), type, data, timestamp: nowISO() });
       saveSyncQueue();
       setSyncStatus(state.scriptUrl ? 'syncing' : 'local', state.scriptUrl ? 'Pendente...' : 'Modo Local');
-      if (state.scriptUrl && navigator.onLine) {
-        syncWithCloud(true);
-      }
+      if (state.scriptUrl && navigator.onLine) syncWithCloud(true);
     }
 
     function mergeSpecialtiesList(extraList = []) {
@@ -1264,7 +1311,6 @@
       const cleanName = String(cirurgiao || '').trim();
       const cleanHabits = String(habitos || '').trim();
       if (!cleanName) return;
-
       const idx = state.surgeonHabits.findIndex(h => normalizeKey(h.cirurgiao) === normalizeKey(cleanName));
       if (!cleanHabits) {
         if (idx !== -1) {
@@ -1274,7 +1320,6 @@
         }
         return;
       }
-
       const entry = {
         cirurgiao: cleanName,
         especialidade: String(especialidade || '').trim() || (idx !== -1 ? state.surgeonHabits[idx].especialidade : ''),
@@ -1290,45 +1335,31 @@
     function normalizeMaterials(mat) {
       if (Array.isArray(mat)) return mat;
       if (typeof mat === 'string' && mat.trim()) {
-        try {
-          const parsed = JSON.parse(mat);
-          if (Array.isArray(parsed)) return parsed;
-        } catch (_) {
-          return mat.split(/\n|;/).map(s => s.trim()).filter(Boolean).map(nome => ({ nome, qtd: '1', nota: '' }));
-        }
+        try { const parsed = JSON.parse(mat); if (Array.isArray(parsed)) return parsed; }
+        catch (_) { return mat.split(/\n|;/).map(s => s.trim()).filter(Boolean).map(nome => ({ nome, qtd: '1', nota: '' })); }
       }
       return [];
     }
-
     function normalizePhotos(photos) {
       if (Array.isArray(photos)) return photos;
       if (typeof photos === 'string' && photos.trim()) {
-        try {
-          const parsed = JSON.parse(photos);
-          if (Array.isArray(parsed)) return parsed;
-        } catch (_) { return []; }
+        try { const parsed = JSON.parse(photos); if (Array.isArray(parsed)) return parsed; } catch (_) { return []; }
       }
       return [];
     }
 
-    /* ==========================================================================
-       5. MOTOR DE SINCRONIZAÇÃO GOOGLE SHEETS (BATCHSYNC + GETALL + PING)
-       ========================================================================== */
     async function testCloudConnection() {
       const url = $('#appsScriptUrlInput').value.trim();
       const box = $('#syncTestResult');
       box.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-700', 'bg-red-500/10', 'border-red-500/30', 'text-red-700');
-
       state.scriptUrl = url;
       localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
-
       if (!url) {
         setSyncStatus('local', 'Modo Local');
         box.textContent = 'URL removido. A aplicação está em modo exclusivamente local.';
         box.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-700');
         return;
       }
-
       setSyncStatus('syncing', 'A testar...');
       try {
         const res = await fetch(`${url}?action=ping`, { method: 'GET', redirect: 'follow' });
@@ -1353,7 +1384,6 @@
       if (state.isSyncing) return;
       state.isSyncing = true;
       setSyncStatus('syncing', 'A sincronizar...');
-
       try {
         let remote;
         if (state.syncQueue.length > 0) {
@@ -1373,24 +1403,12 @@
           remote = await res.json();
           if (!remote.ok) throw new Error(remote.error || 'Erro ao ler dados');
         }
-
         if (Array.isArray(remote.records)) {
-          state.records = remote.records.map(r => ({
-            ...r,
-            materiais: normalizeMaterials(r.materiais),
-            fotos: normalizePhotos(r.fotos)
-          }));
+          state.records = remote.records.map(r => ({ ...r, materiais: normalizeMaterials(r.materiais), fotos: normalizePhotos(r.fotos) }));
           saveLocalRecords();
         }
-        if (Array.isArray(remote.surgeonHabits)) {
-          state.surgeonHabits = remote.surgeonHabits;
-          saveLocalHabits();
-        }
-        if (Array.isArray(remote.materialRecords)) {
-          state.materialRecords = remote.materialRecords;
-          saveLocalMaterial();
-        }
-
+        if (Array.isArray(remote.surgeonHabits)) { state.surgeonHabits = remote.surgeonHabits; saveLocalHabits(); }
+        if (Array.isArray(remote.materialRecords)) { state.materialRecords = remote.materialRecords; saveLocalMaterial(); }
         mergeSpecialtiesList();
         state.lastSync = nowISO();
         localStorage.setItem(STORAGE_KEYS.LAST_SYNC, state.lastSync);
@@ -1400,9 +1418,7 @@
       } catch (err) {
         setSyncStatus('error', 'Erro Rede (Local)');
         if (!silent) showToast('Falha na ligação ao Google Sheets. Alterações mantidas em fila local.', 'error');
-      } finally {
-        state.isSyncing = false;
-      }
+      } finally { state.isSyncing = false; }
     }
 
     async function forcePushAllToCloud() {
@@ -1416,9 +1432,6 @@
       await syncWithCloud(false);
     }
 
-    /* ==========================================================================
-       6. FOTOS, CRUD & MATERIAIS
-       ========================================================================== */
     function compressImageFile(file, maxWidth = 820, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1472,9 +1485,7 @@
       if (isEdit) {
         const idx = state.records.findIndex(r => r.id === recordData.id);
         if (idx !== -1) state.records[idx] = recordData;
-      } else {
-        state.records.unshift(recordData);
-      }
+      } else { state.records.unshift(recordData); }
       await addNewSpecialty(recordData.especialidade);
       upsertSurgeonHabit(recordData.cirurgiao, recordData.especialidade, surgeonHabitsText, true);
       saveLocalRecords();
@@ -1489,9 +1500,7 @@
       if (isEdit) {
         const idx = state.materialRecords.findIndex(m => m.id === matData.id);
         if (idx !== -1) state.materialRecords[idx] = matData;
-      } else {
-        state.materialRecords.unshift(matData);
-      }
+      } else { state.materialRecords.unshift(matData); }
       await addNewSpecialty(matData.especialidade);
       saveLocalMaterial();
       refreshUI();
@@ -1502,20 +1511,14 @@
 
     function deleteRecord(id) {
       state.records = state.records.filter(r => r.id !== id);
-      saveLocalRecords();
-      refreshUI();
-      closeModal('confirmModal');
-      closeModal('detailModal');
+      saveLocalRecords(); refreshUI(); closeModal('confirmModal'); closeModal('detailModal');
       enqueueSync('deleteRecord', { id });
       showToast('Registo eliminado.');
     }
 
     function deleteMaterialRecord(id) {
       state.materialRecords = state.materialRecords.filter(m => m.id !== id);
-      saveLocalMaterial();
-      refreshUI();
-      closeModal('confirmModal');
-      closeModal('materialDetailModal');
+      saveLocalMaterial(); refreshUI(); closeModal('confirmModal'); closeModal('materialDetailModal');
       enqueueSync('deleteMaterial', { id });
       showToast('Protocolo de material eliminado.');
     }
@@ -1552,9 +1555,6 @@
       return items;
     }
 
-    /* ==========================================================================
-       7. FILTROS & RENDERIZAÇÃO
-       ========================================================================== */
     function renderSpecialtyFormSelect(selectedValue = '') {
       const select = $('#fieldSpecialtySelect');
       const sortedSpec = [...state.specialties].sort((a, b) => a.localeCompare(b, 'pt'));
@@ -1569,14 +1569,8 @@
 
     function populateFilterOptions() {
       const surgeons = new Set(), hospitals = new Set();
-      state.records.forEach(r => {
-        if (r.cirurgiao) surgeons.add(r.cirurgiao.trim());
-        if (r.hospital) hospitals.add(r.hospital.trim());
-      });
-      state.materialRecords.forEach(m => {
-        if (m.cirurgiao) surgeons.add(m.cirurgiao.trim());
-        if (m.hospital) hospitals.add(m.hospital.trim());
-      });
+      state.records.forEach(r => { if (r.cirurgiao) surgeons.add(r.cirurgiao.trim()); if (r.hospital) hospitals.add(r.hospital.trim()); });
+      state.materialRecords.forEach(m => { if (m.cirurgiao) surgeons.add(m.cirurgiao.trim()); if (m.hospital) hospitals.add(m.hospital.trim()); });
       state.surgeonHabits.forEach(h => { if (h.cirurgiao) surgeons.add(h.cirurgiao.trim()); });
 
       const sortedSpec = [...state.specialties].sort((a, b) => a.localeCompare(b, 'pt'));
@@ -1614,7 +1608,7 @@
         if (q) {
           let hay = '';
           if (isMaterial) {
-            hay = [r.cirurgia, r.especialidade, r.cirurgiao, r.hospital, r.anestesia, r.posicionamento, r.instrumental, r.materialArmazem, r.materialEsterilizacao, r.implantes, r.fiosSutura, r.penso, r.observacoes].join(' ').toLowerCase();
+            hay = [r.cirurgia, r.especialidade, r.cirurgiao, r.hospital, stripHTML(r.anestesia), stripHTML(r.posicionamento), stripHTML(r.instrumental), stripHTML(r.materialArmazem), stripHTML(r.materialEsterilizacao), stripHTML(r.implantes), stripHTML(r.fiosSutura), stripHTML(r.penso), stripHTML(r.observacoes)].join(' ').toLowerCase();
           } else {
             const matStr = (r.materiais || []).map(m => `${m.nome} ${m.nota}`).join(' ');
             const habitObj = findSurgeonHabit(r.cirurgiao);
@@ -1659,7 +1653,8 @@
 
       if (isMat) {
         grid.innerHTML = items.map(m => {
-          const filledFields = [m.anestesia, m.posicionamento, m.instrumental, m.materialArmazem, m.materialEsterilizacao, m.implantes, m.fiosSutura, m.penso, m.observacoes].filter(Boolean).length;
+          const filledFields = [m.anestesia, m.posicionamento, m.instrumental, m.materialArmazem, m.materialEsterilizacao, m.implantes, m.fiosSutura, m.penso, m.observacoes].filter(v => stripHTML(v)).length;
+          const anestPlain = stripHTML(m.anestesia);
           return `
             <article data-mat-id="${escapeHTML(m.id)}" tabindex="0" role="button" aria-label="Ver protocolo de ${escapeHTML(m.cirurgia)}"
               class="material-card macos-card rounded-2xl p-5 flex flex-col justify-between gap-3.5 cursor-pointer">
@@ -1671,7 +1666,7 @@
                 <h3 class="text-base font-bold mt-2.5 leading-snug">${escapeHTML(m.cirurgia)}</h3>
                 ${m.hospital ? `<div class="text-xs font-medium text-blue-600 dark:text-blue-400 mt-1">${escapeHTML(m.hospital)}</div>` : ''}
                 ${m.cirurgiao ? `<div class="text-xs mt-1" style="color: var(--text-secondary);">${escapeHTML(m.cirurgiao)}</div>` : ''}
-                ${m.anestesia ? `<div class="mt-2"><span class="macos-subtle px-2 py-0.5 rounded text-xs" style="color: var(--text-muted);">Anest.: ${escapeHTML(m.anestesia)}</span></div>` : ''}
+                ${anestPlain ? `<div class="mt-2"><span class="macos-subtle inline-block px-2 py-0.5 rounded text-xs line-clamp-1" style="color: var(--text-muted);">Anest.: ${escapeHTML(anestPlain)}</span></div>` : ''}
               </div>
               <div class="macos-subtle px-3 py-2 rounded-xl flex items-center justify-between text-xs">
                 <span style="color: var(--text-secondary);">Secções preenchidas</span>
@@ -1692,7 +1687,6 @@
         const previewText = r.notas || r.resumoCirurgia || 'Sem notas adicionais registadas.';
         const tags = (r.tags || '').split(',').map(t => t.trim()).filter(Boolean);
         const hasHabits = Boolean(findSurgeonHabit(r.cirurgiao));
-
         return `
           <article data-id="${escapeHTML(r.id)}" tabindex="0" role="button" aria-label="Ver detalhes de ${escapeHTML(r.cirurgia)}"
             class="record-card macos-card rounded-2xl p-5 flex flex-col justify-between gap-3.5 cursor-pointer">
@@ -1763,17 +1757,8 @@
       else if (state.activeNav === 'cirurgias' || state.activeNav === 'material') renderCards();
     }
 
-    /* ==========================================================================
-       8. MODAIS
-       ========================================================================== */
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden'); el.classList.add('flex');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden'); el.classList.remove('flex');
-    }
+    function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+    function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
 
     function syncSurgeonHabitsFieldInForm() {
       const surgeonName = $('#fieldSurgeon').value;
@@ -1787,7 +1772,6 @@
       $('#recordForm').reset();
       $('#materialsRowsContainer').innerHTML = '';
       state.formPhotos = [];
-
       if (record) {
         $('#formModalTitle').textContent = isDuplicate ? 'Duplicar Registo Cirúrgico' : 'Editar Registo Cirúrgico';
         $('#fieldId').value = isDuplicate ? '' : record.id;
@@ -1822,6 +1806,7 @@
 
     function openMaterialForm(item = null, isDuplicate = false) {
       $('#materialForm').reset();
+      RICH_FIELD_IDS.forEach(id => setRichValue(id, ''));
       if (item) {
         $('#materialFormModalTitle').textContent = isDuplicate ? 'Duplicar Protocolo de Material' : 'Editar Protocolo de Material';
         $('#matId').value = isDuplicate ? '' : item.id;
@@ -1830,15 +1815,15 @@
         $('#matSpecialty').value = item.especialidade || '';
         $('#matSurgeon').value = item.cirurgiao || '';
         $('#matSurgery').value = item.cirurgia || '';
-        $('#matAnestesia').value = item.anestesia || '';
-        $('#matPosicionamento').value = item.posicionamento || '';
-        $('#matInstrumental').value = item.instrumental || '';
-        $('#matArmazem').value = item.materialArmazem || '';
-        $('#matEsterilizacao').value = item.materialEsterilizacao || '';
-        $('#matImplantes').value = item.implantes || '';
-        $('#matFios').value = item.fiosSutura || '';
-        $('#matPenso').value = item.penso || '';
-        $('#matObservacoes').value = item.observacoes || '';
+        setRichValue('matAnestesia', item.anestesia);
+        setRichValue('matPosicionamento', item.posicionamento);
+        setRichValue('matInstrumental', item.instrumental);
+        setRichValue('matArmazem', item.materialArmazem);
+        setRichValue('matEsterilizacao', item.materialEsterilizacao);
+        setRichValue('matImplantes', item.implantes);
+        setRichValue('matFios', item.fiosSutura);
+        setRichValue('matPenso', item.penso);
+        setRichValue('matObservacoes', item.observacoes);
       } else {
         $('#materialFormModalTitle').textContent = 'Novo Protocolo de Material por Cirurgia';
         $('#matId').value = '';
@@ -1856,17 +1841,14 @@
       if (r.hospital) { hospBadge.textContent = r.hospital; hospBadge.classList.remove('hidden'); hospBadge.classList.add('inline-block'); }
       else { hospBadge.classList.add('hidden'); hospBadge.classList.remove('inline-block'); }
       $('#detailTitle').textContent = r.cirurgia;
-
       const surgeonHabit = findSurgeonHabit(r.cirurgiao);
       const photos = normalizePhotos(r.fotos);
       const matsHtml = (r.materiais && r.materiais.length)
         ? `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b" style="border-color: var(--border-color); color: var(--text-muted);"><th class="py-2 pr-2 font-semibold w-8 text-center">Prep.</th><th class="py-2 pr-3 font-semibold">Material / Implante</th><th class="py-2 px-2 font-semibold w-16">Qtd.</th><th class="py-2 pl-2 font-semibold">Referência / Nota</th></tr></thead><tbody>${r.materiais.map((m, idx) => `<tr class="border-b last:border-b-0 transition-opacity" style="border-color: var(--border-color);"><td class="py-2 pr-2 text-center"><input type="checkbox" class="prep-check w-4 h-4 rounded accent-blue-600 cursor-pointer" data-idx="${idx}" /></td><td class="py-2 pr-3 font-medium prep-label">${escapeHTML(m.nome)}</td><td class="py-2 px-2">${escapeHTML(m.qtd || '1')}</td><td class="py-2 pl-2" style="color: var(--text-secondary);">${escapeHTML(m.nota || '—')}</td></tr>`).join('')}</tbody></table></div>`
         : `<p class="text-xs sm:text-sm" style="color: var(--text-muted);">Nenhum material registado.</p>`;
-
       const photosHtml = photos.length
         ? `<div class="macos-subtle rounded-xl p-4"><h4 class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">Fotografias de Referência (${photos.length})</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${photos.map((p, idx) => `<figure class="macos-card rounded-xl overflow-hidden cursor-zoom-in" data-lightbox-idx="${idx}"><div class="aspect-video bg-black/10 overflow-hidden"><img src="${p.dataUrl}" alt="${escapeHTML(p.legenda || 'Fotografia ' + (idx + 1))}" class="w-full h-full object-cover" /></div>${p.legenda ? `<figcaption class="px-3 py-2 text-xs font-medium">${escapeHTML(p.legenda)}</figcaption>` : ''}</figure>`).join('')}</div></div>`
         : '';
-
       $('#detailBody').innerHTML = `
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm" style="color: var(--text-secondary);">
           ${r.hospital ? `<div><strong>Hospital:</strong> ${escapeHTML(r.hospital)}</div>` : ''}
@@ -1883,7 +1865,6 @@
         ${r.notas ? `<div class="macos-subtle rounded-xl p-4"><h4 class="text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Notas Específicas desta Cirurgia</h4><p class="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">${escapeHTML(r.notas)}</p></div>` : ''}
         ${r.tags ? `<div class="flex flex-wrap gap-1.5">${r.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="macos-subtle px-2.5 py-0.5 rounded-full text-xs" style="color: var(--text-muted);">#${escapeHTML(t)}</span>`).join('')}</div>` : ''}
       `;
-
       $$('#detailBody .prep-check').forEach(chk => {
         chk.addEventListener('change', (e) => {
           const row = e.target.closest('tr');
@@ -1901,8 +1882,8 @@
     }
 
     function matSectionBlock(label, value) {
-      if (!value) return '';
-      return `<div class="macos-subtle rounded-xl p-3.5"><h4 class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--text-muted);">${escapeHTML(label)}</h4><p class="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">${escapeHTML(value)}</p></div>`;
+      if (!stripHTML(value)) return '';
+      return `<div class="macos-subtle rounded-xl p-3.5"><h4 class="text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">${escapeHTML(label)}</h4><div class="rich-view text-xs sm:text-sm leading-relaxed">${sanitizeRichHTML(value)}</div></div>`;
     }
 
     function openMaterialDetailModal(id) {
@@ -1914,7 +1895,6 @@
       if (m.hospital) { hospBadge.textContent = m.hospital; hospBadge.classList.remove('hidden'); hospBadge.classList.add('inline-block'); }
       else { hospBadge.classList.add('hidden'); hospBadge.classList.remove('inline-block'); }
       $('#matDetailTitle').textContent = m.cirurgia;
-
       $('#materialDetailBody').innerHTML = `
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm" style="color: var(--text-secondary);">
           ${m.hospital ? `<div><strong>Hospital:</strong> ${escapeHTML(m.hospital)}</div>` : ''}
@@ -1940,9 +1920,6 @@
       openModal('materialDetailModal');
     }
 
-    /* ==========================================================================
-       9. EXPORTAÇÃO, IMPORTAÇÃO & TEMA
-       ========================================================================== */
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1951,13 +1928,7 @@
     }
 
     function exportJSON() {
-      const backup = {
-        exportedAt: nowISO(),
-        records: state.records,
-        materialRecords: state.materialRecords,
-        surgeonHabits: state.surgeonHabits,
-        specialties: state.specialties
-      };
+      const backup = { exportedAt: nowISO(), records: state.records, materialRecords: state.materialRecords, surgeonHabits: state.surgeonHabits, specialties: state.specialties };
       downloadBlob(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }), `caderno-cirurgico-${todayISO()}.json`);
       showToast('Cópia de segurança JSON exportada.');
     }
@@ -1990,11 +1961,9 @@
       applyThemeLabel();
     }
 
-    /* ==========================================================================
-       10. INICIALIZAÇÃO
-       ========================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
+      initRichEditors();
       loadLocalData();
       refreshUI();
 
@@ -2005,18 +1974,8 @@
         setSyncStatus('local', 'Modo Local');
       }
 
-      // Navegação (Sidebar Desktop + Bottom Nav Mobile)
-      $$('[data-nav]').forEach(btn => {
-        btn.addEventListener('click', () => switchNav(btn.dataset.nav));
-      });
-
-      // Cartões colapsáveis nas Configurações
-      $$('[data-settings-card] .settings-card-header').forEach(hdr => {
-        hdr.addEventListener('click', () => {
-          hdr.closest('[data-settings-card]').classList.toggle('open');
-        });
-      });
-
+      $$('[data-nav]').forEach(btn => btn.addEventListener('click', () => switchNav(btn.dataset.nav)));
+      $$('[data-settings-card] .settings-card-header').forEach(hdr => hdr.addEventListener('click', () => hdr.closest('[data-settings-card]').classList.toggle('open')));
       $('#btnThemeToggle').addEventListener('click', toggleTheme);
       $('#btnSidebarTheme').addEventListener('click', toggleTheme);
       $('#btnConfigThemeToggle').addEventListener('click', toggleTheme);
@@ -2034,31 +1993,19 @@
       $('#btnSaveUrl').addEventListener('click', testCloudConnection);
 
       let searchTimer;
-      $('#searchInput').addEventListener('input', () => {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(renderCards, 150);
-      });
+      $('#searchInput').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderCards, 150); });
       $('#filterHospital').addEventListener('change', renderCards);
       $('#filterSpecialty').addEventListener('change', renderCards);
       $('#filterSurgeon').addEventListener('change', renderCards);
       $('#sortSelect').addEventListener('change', renderCards);
       $('#btnClearFilters').addEventListener('click', () => {
-        $('#searchInput').value = '';
-        $('#filterHospital').value = '';
-        $('#filterSpecialty').value = '';
-        $('#filterSurgeon').value = '';
-        $('#sortSelect').value = 'date-desc';
+        $('#searchInput').value = ''; $('#filterHospital').value = ''; $('#filterSpecialty').value = ''; $('#filterSurgeon').value = ''; $('#sortSelect').value = 'date-desc';
         renderCards();
       });
 
-      // Nova especialidade
       $('#fieldSpecialtySelect').addEventListener('change', (e) => {
-        if (e.target.value === NEW_SPECIALTY_VALUE) {
-          $('#newSpecialtyWrapper').classList.remove('hidden');
-          $('#fieldNewSpecialtyInput').focus();
-        } else {
-          $('#newSpecialtyWrapper').classList.add('hidden');
-        }
+        if (e.target.value === NEW_SPECIALTY_VALUE) { $('#newSpecialtyWrapper').classList.remove('hidden'); $('#fieldNewSpecialtyInput').focus(); }
+        else { $('#newSpecialtyWrapper').classList.add('hidden'); }
       });
       async function handleCreateNewSpecialty() {
         const raw = $('#fieldNewSpecialtyInput').value.trim();
@@ -2071,7 +2018,6 @@
       $('#btnConfirmNewSpecialty').addEventListener('click', handleCreateNewSpecialty);
       $('#fieldNewSpecialtyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateNewSpecialty(); } });
 
-      // Interação com cartões
       $('#recordsGrid').addEventListener('click', (e) => {
         const matBtn = e.target.closest('[data-mat-action]');
         if (matBtn) {
@@ -2134,7 +2080,6 @@
         }
       });
 
-      // Submeter Registo Cirúrgico
       $('#recordForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const existingId = $('#fieldId').value;
@@ -2168,7 +2113,6 @@
         saveRecord(recordData, surgeonHabitsText, Boolean(existingId));
       });
 
-      // Submeter Material por Cirurgia
       $('#materialForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const existingId = $('#matId').value;
@@ -2179,15 +2123,15 @@
           especialidade: $('#matSpecialty').value.trim(),
           cirurgiao: $('#matSurgeon').value.trim(),
           cirurgia: $('#matSurgery').value.trim(),
-          anestesia: $('#matAnestesia').value.trim(),
-          posicionamento: $('#matPosicionamento').value.trim(),
-          instrumental: $('#matInstrumental').value.trim(),
-          materialArmazem: $('#matArmazem').value.trim(),
-          materialEsterilizacao: $('#matEsterilizacao').value.trim(),
-          implantes: $('#matImplantes').value.trim(),
-          fiosSutura: $('#matFios').value.trim(),
-          penso: $('#matPenso').value.trim(),
-          observacoes: $('#matObservacoes').value.trim()
+          anestesia: getRichValue('matAnestesia'),
+          posicionamento: getRichValue('matPosicionamento'),
+          instrumental: getRichValue('matInstrumental'),
+          materialArmazem: getRichValue('matArmazem'),
+          materialEsterilizacao: getRichValue('matEsterilizacao'),
+          implantes: getRichValue('matImplantes'),
+          fiosSutura: getRichValue('matFios'),
+          penso: getRichValue('matPenso'),
+          observacoes: getRichValue('matObservacoes')
         };
         if (!matData.especialidade || !matData.cirurgia) {
           showToast('Preencha Especialidade e Cirurgia.', 'error');
@@ -2196,40 +2140,15 @@
         saveMaterialRecord(matData, Boolean(existingId));
       });
 
-      // Ações nos modais de detalhe
-      $('#btnDetailEdit').addEventListener('click', () => {
-        const rec = state.records.find(r => r.id === state.activeDetailId);
-        closeModal('detailModal'); if (rec) openRecordForm(rec, false);
-      });
-      $('#btnDetailDuplicate').addEventListener('click', () => {
-        const rec = state.records.find(r => r.id === state.activeDetailId);
-        closeModal('detailModal'); if (rec) openRecordForm(rec, true);
-      });
+      $('#btnDetailEdit').addEventListener('click', () => { const rec = state.records.find(r => r.id === state.activeDetailId); closeModal('detailModal'); if (rec) openRecordForm(rec, false); });
+      $('#btnDetailDuplicate').addEventListener('click', () => { const rec = state.records.find(r => r.id === state.activeDetailId); closeModal('detailModal'); if (rec) openRecordForm(rec, true); });
       $('#btnDetailPrint').addEventListener('click', () => window.print());
-      $('#btnDetailDelete').addEventListener('click', () => {
-        if (state.activeDetailId) {
-          state.pendingDeleteId = state.activeDetailId;
-          state.pendingDeleteType = 'cirurgias';
-          openModal('confirmModal');
-        }
-      });
+      $('#btnDetailDelete').addEventListener('click', () => { if (state.activeDetailId) { state.pendingDeleteId = state.activeDetailId; state.pendingDeleteType = 'cirurgias'; openModal('confirmModal'); } });
 
-      $('#btnMatDetailEdit').addEventListener('click', () => {
-        const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId);
-        closeModal('materialDetailModal'); if (item) openMaterialForm(item, false);
-      });
-      $('#btnMatDetailDuplicate').addEventListener('click', () => {
-        const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId);
-        closeModal('materialDetailModal'); if (item) openMaterialForm(item, true);
-      });
+      $('#btnMatDetailEdit').addEventListener('click', () => { const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId); closeModal('materialDetailModal'); if (item) openMaterialForm(item, false); });
+      $('#btnMatDetailDuplicate').addEventListener('click', () => { const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId); closeModal('materialDetailModal'); if (item) openMaterialForm(item, true); });
       $('#btnMatDetailPrint').addEventListener('click', () => window.print());
-      $('#btnMatDetailDelete').addEventListener('click', () => {
-        if (state.activeMaterialDetailId) {
-          state.pendingDeleteId = state.activeMaterialDetailId;
-          state.pendingDeleteType = 'material';
-          openModal('confirmModal');
-        }
-      });
+      $('#btnMatDetailDelete').addEventListener('click', () => { if (state.activeMaterialDetailId) { state.pendingDeleteId = state.activeMaterialDetailId; state.pendingDeleteType = 'material'; openModal('confirmModal'); } });
 
       $('#btnConfirmAction').addEventListener('click', () => {
         if (!state.pendingDeleteId) return;
@@ -2237,7 +2156,6 @@
         else deleteRecord(state.pendingDeleteId);
       });
 
-      // Médicos & Hábitos
       $('#surgeonHabitForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = $('#habitSurgeonName').value.trim();
@@ -2275,13 +2193,9 @@
         }
       });
 
-      // Backup / Reset
       $('#btnResetDemoData').addEventListener('click', () => {
-        state.records = [...DEMO_RECORDS];
-        state.surgeonHabits = [...DEMO_SURGEON_HABITS];
-        mergeSpecialtiesList([]);
-        saveLocalRecords(); saveLocalHabits();
-        refreshUI();
+        state.records = [...DEMO_RECORDS]; state.surgeonHabits = [...DEMO_SURGEON_HABITS];
+        mergeSpecialtiesList([]); saveLocalRecords(); saveLocalHabits(); refreshUI();
         showToast('Exemplos clínicos repostos.', 'success');
       });
       $('#btnExportJson').addEventListener('click', exportJSON);
@@ -2300,12 +2214,9 @@
             if (Array.isArray(parsed.materialRecords)) { state.materialRecords = parsed.materialRecords; saveLocalMaterial(); }
             if (Array.isArray(parsed.surgeonHabits)) { state.surgeonHabits = parsed.surgeonHabits; saveLocalHabits(); }
             mergeSpecialtiesList(Array.isArray(parsed.specialties) ? parsed.specialties : []);
-            saveLocalRecords();
-            refreshUI();
+            saveLocalRecords(); refreshUI();
             showToast(`${state.records.length} registos importados.`, 'success');
-          } catch (_) {
-            showToast('Ficheiro JSON inválido.', 'error');
-          }
+          } catch (_) { showToast('Ficheiro JSON inválido.', 'error'); }
         };
         reader.readAsText(file);
         e.target.value = '';
