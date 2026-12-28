@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Caderno Cirúrgico — Registo Técnico de Bloco</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -242,6 +243,38 @@
 
     @media (min-width: 1024px) {
       .app-main-wrap { margin-left: var(--sidebar-w); }
+    }
+
+
+    /* Área dedicada para pré-visualização e impressão/exportação do PDF de Material por Cirurgia */
+    #materialPdfSheet {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #materialPdfSheet .pdf-rich ul { list-style-type: disc; padding-left: 1.2rem; margin: 0.15rem 0 0.35rem 0; }
+    #materialPdfSheet .pdf-rich ol { list-style-type: decimal; padding-left: 1.2rem; margin: 0.15rem 0 0.35rem 0; }
+    #materialPdfSheet .pdf-rich p { margin: 0 0 0.25rem 0; }
+    #materialPdfSheet .pdf-rich p:last-child { margin-bottom: 0; }
+    #materialPdfSheet .pdf-rich li { margin-bottom: 0.12rem; }
+    .pdf-print-only { display: none; }
+
+    @media print {
+      body.printing-material-pdf > *:not(#materialPdfPrintRoot) {
+        display: none !important;
+      }
+      body.printing-material-pdf #materialPdfPrintRoot {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
     }
 
     @media print {
@@ -976,6 +1009,52 @@
       <img id="lightboxImage" src="" alt="Fotografia ampliada" class="max-h-[80vh] w-auto rounded-xl shadow-2xl object-contain bg-black" />
     </div>
   </div>
+
+
+  <!-- MODAL OPÇÕES DE PDF: MATERIAL POR CIRURGIA -->
+  <div id="materialPdfModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-labelledby="materialPdfModalTitle">
+    <div class="macos-card w-full max-w-xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <div>
+          <h2 id="materialPdfModalTitle" class="text-base sm:text-lg font-bold">Exportar PDF — Material por Cirurgia</h2>
+          <p class="text-xs" style="color: var(--text-muted);">Escolha as secções que pretende incluir no documento</p>
+        </div>
+        <button type="button" data-close-modal="materialPdfModal" class="macos-subtle w-8 h-8 rounded-lg flex items-center justify-center text-sm cursor-pointer" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Secções a Incluir</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnPdfSelectAll" class="macos-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:opacity-80 cursor-pointer">Selecionar tudo</button>
+            <button type="button" id="btnPdfSelectNone" class="macos-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:opacity-80 cursor-pointer">Limpar</button>
+          </div>
+        </div>
+
+        <div id="materialPdfCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="macos-subtle px-5 py-3.5 border-t flex flex-wrap items-center justify-end gap-2" style="border-color: var(--border-color);">
+        <button type="button" data-close-modal="materialPdfModal" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Cancelar</button>
+        <button type="button" id="btnMatPdfPrint" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Imprimir</span>
+        </button>
+        <button type="button" id="btnMatPdfDownload" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Descarregar PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAIZ DEDICADA PARA IMPRESSÃO / EXPORTAÇÃO DE PDF DE MATERIAL POR CIRURGIA -->
+  <div id="materialPdfPrintRoot" class="pdf-print-only"></div>
 
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
@@ -1920,6 +1999,209 @@
       openModal('materialDetailModal');
     }
 
+
+    /* ==========================================================================
+       PDF MODERNO, MINIMALISTA E PROFISSIONAL — MATERIAL POR CIRURGIA
+       ========================================================================== */
+    const MATERIAL_PDF_SECTIONS = [
+      { key: 'cabecalhoMeta', label: 'Hospital, Cirurgião e Data', alwaysMeta: true },
+      { key: 'anestesia', label: 'Anestesia' },
+      { key: 'posicionamento', label: 'Posicionamento' },
+      { key: 'instrumental', label: 'Instrumental' },
+      { key: 'materialArmazem', label: 'Material Individual Armazém' },
+      { key: 'materialEsterilizacao', label: 'Material Individual Esterilização' },
+      { key: 'implantes', label: 'Implantes' },
+      { key: 'fiosSutura', label: 'Fios de sutura' },
+      { key: 'penso', label: 'Penso' },
+      { key: 'observacoes', label: 'Observações' }
+    ];
+
+    function openMaterialPdfModal(id) {
+      const m = state.materialRecords.find(item => item.id === id);
+      if (!m) return;
+      state.activeMaterialDetailId = id;
+      const box = $('#materialPdfCheckboxes');
+      box.innerHTML = MATERIAL_PDF_SECTIONS.map(sec => {
+        const hasContent = sec.alwaysMeta
+          ? Boolean(m.hospital || m.cirurgiao || m.dataRegisto)
+          : Boolean(stripHTML(m[sec.key]));
+        const disabledAttr = hasContent ? '' : 'disabled';
+        const checkedAttr = hasContent ? 'checked' : '';
+        return `
+          <label class="macos-subtle px-3 py-2.5 rounded-xl border flex items-center gap-2.5 text-xs sm:text-sm ${hasContent ? 'cursor-pointer hover:opacity-90' : 'opacity-45 cursor-not-allowed'}"
+            style="border-color: var(--border-color);">
+            <input type="checkbox" class="mat-pdf-chk w-4 h-4 rounded accent-emerald-600 cursor-pointer"
+              value="${sec.key}" ${checkedAttr} ${disabledAttr} />
+            <span class="flex-1 font-medium">${escapeHTML(sec.label)}</span>
+            ${hasContent ? '' : '<span class="text-[10px]" style="color: var(--text-muted);">Vazio</span>'}
+          </label>`;
+      }).join('');
+      openModal('materialPdfModal');
+    }
+
+    function getSelectedPdfSections() {
+      const set = new Set();
+      $$('#materialPdfCheckboxes .mat-pdf-chk:checked').forEach(chk => set.add(chk.value));
+      return set;
+    }
+
+    function buildMaterialPdfHTML(m, selectedKeys) {
+      const renderBlock = (title, raw, fullWidth = false) => {
+        if (!selectedKeys.has(raw.key) || !stripHTML(m[raw.key])) return '';
+        return `
+          <div style="
+            ${fullWidth ? 'grid-column: 1 / -1;' : ''}
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #059669;
+            border-radius: 8px;
+            padding: 12px 14px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+          ">
+            <div style="
+              font-size: 9px;
+              font-weight: 700;
+              text-transform: uppercase;
+              letter-spacing: 0.08em;
+              color: #0f766e;
+              margin-bottom: 6px;
+            ">${escapeHTML(title)}</div>
+            <div class="pdf-rich" style="font-size: 11px; line-height: 1.55; color: #1e293b;">
+              ${sanitizeRichHTML(m[raw.key])}
+            </div>
+          </div>`;
+      };
+
+      const metaItems = [];
+      if (selectedKeys.has('cabecalhoMeta')) {
+        if (m.hospital) metaItems.push(`<div><span style="color:#64748b;font-weight:600;text-transform:uppercase;font-size:8.5px;letter-spacing:0.06em;">Hospital / Unidade</span><div style="font-size:11px;font-weight:600;color:#0f172a;margin-top:2px;">${escapeHTML(m.hospital)}</div></div>`);
+        if (m.cirurgiao) metaItems.push(`<div><span style="color:#64748b;font-weight:600;text-transform:uppercase;font-size:8.5px;letter-spacing:0.06em;">Cirurgião</span><div style="font-size:11px;font-weight:600;color:#0f172a;margin-top:2px;">${escapeHTML(m.cirurgiao)}</div></div>`);
+        if (m.dataRegisto) metaItems.push(`<div><span style="color:#64748b;font-weight:600;text-transform:uppercase;font-size:8.5px;letter-spacing:0.06em;">Data do Registo</span><div style="font-size:11px;font-weight:600;color:#0f172a;margin-top:2px;">${formatDatePT(m.dataRegisto)}</div></div>`);
+      }
+
+      const blocks = [
+        renderBlock('Anestesia', { key: 'anestesia' }, false),
+        renderBlock('Posicionamento', { key: 'posicionamento' }, false),
+        renderBlock('Instrumental', { key: 'instrumental' }, true),
+        renderBlock('Material Individual Armazém', { key: 'materialArmazem' }, false),
+        renderBlock('Material Individual Esterilização', { key: 'materialEsterilizacao' }, false),
+        renderBlock('Implantes', { key: 'implantes' }, true),
+        renderBlock('Fios de sutura', { key: 'fiosSutura' }, false),
+        renderBlock('Penso', { key: 'penso' }, false),
+        renderBlock('Observações', { key: 'observacoes' }, true)
+      ].filter(Boolean).join('');
+
+      const generatedAt = new Date().toLocaleDateString('pt-PT');
+
+      return `
+        <div id="materialPdfSheet" style="width:100%;max-width:190mm;margin:0 auto;padding:8px 4px;background:#ffffff;color:#0f172a;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;">
+          <!-- Cabeçalho Minimalista -->
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid #0f172a;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#065f46;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">${escapeHTML(m.especialidade || 'Especialidade')}</span>
+                <span style="font-size:9px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Protocolo de Material</span>
+              </div>
+              <h1 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;color:#0f172a;line-height:1.25;">${escapeHTML(m.cirurgia || 'Cirurgia')}</h1>
+            </div>
+            <div style="text-align:right;shrink:0;">
+              <div style="font-size:10px;font-weight:700;color:#0f172a;">Caderno Cirúrgico</div>
+              <div style="font-size:9px;color:#64748b;margin-top:2px;">Bloco Operatório</div>
+            </div>
+          </div>
+
+          ${metaItems.length ? `
+          <div style="display:grid;grid-template-columns:repeat(${Math.min(metaItems.length, 3)}, 1fr);gap:12px;margin-top:14px;margin-bottom:16px;padding:10px 14px;background:#f1f5f9;border-radius:8px;">
+            ${metaItems.join('')}
+          </div>` : '<div style="height:14px;"></div>'}
+
+          <!-- Grelha de Secções -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            ${blocks}
+          </div>
+
+          <!-- Rodapé Discreto -->
+          <div style="margin-top:22px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;font-size:8.5px;color:#94a3b8;">
+            <span>Documento técnico de apoio • Sem dados identificativos de doentes</span>
+            <span>Emitido em ${generatedAt}</span>
+          </div>
+        </div>`;
+    }
+
+    function printMaterialPdf() {
+      const m = state.materialRecords.find(item => item.id === state.activeMaterialDetailId);
+      if (!m) return;
+      const selected = getSelectedPdfSections();
+      if (selected.size === 0) {
+        showToast('Selecione pelo menos uma secção para imprimir.', 'error');
+        return;
+      }
+      const root = $('#materialPdfPrintRoot');
+      root.innerHTML = buildMaterialPdfHTML(m, selected);
+      closeModal('materialPdfModal');
+      document.body.classList.add('printing-material-pdf');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('printing-material-pdf');
+          root.innerHTML = '';
+        }, 300);
+      }, 150);
+    }
+
+    async function downloadMaterialPdf() {
+      const m = state.materialRecords.find(item => item.id === state.activeMaterialDetailId);
+      if (!m) return;
+      const selected = getSelectedPdfSections();
+      if (selected.size === 0) {
+        showToast('Selecione pelo menos uma secção para descarregar.', 'error');
+        return;
+      }
+      if (typeof html2pdf === 'undefined') {
+        showToast('Biblioteca de PDF indisponível offline. A abrir impressão...', 'error');
+        printMaterialPdf();
+        return;
+      }
+      const btn = $('#btnMatPdfDownload');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>A gerar PDF...</span>';
+
+      const safeName = (m.cirurgia || 'material-cirurgia')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+      const filename = `material-${safeName || 'protocolo'}-${m.dataRegisto || todayISO()}.pdf`;
+
+      const tempWrap = document.createElement('div');
+      tempWrap.style.position = 'fixed';
+      tempWrap.style.left = '-9999px';
+      tempWrap.style.top = '0';
+      tempWrap.style.width = '190mm';
+      tempWrap.style.background = '#ffffff';
+      tempWrap.innerHTML = buildMaterialPdfHTML(m, selected);
+      document.body.appendChild(tempWrap);
+
+      try {
+        await html2pdf().set({
+          margin: [10, 10, 10, 10],
+          filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        }).from(tempWrap.firstElementChild).save();
+        closeModal('materialPdfModal');
+        showToast('PDF descarregado com sucesso.', 'success');
+      } catch (err) {
+        showToast('Erro ao gerar o PDF. Tente a opção Imprimir.', 'error');
+      } finally {
+        tempWrap.remove();
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2147,7 +2429,15 @@
 
       $('#btnMatDetailEdit').addEventListener('click', () => { const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId); closeModal('materialDetailModal'); if (item) openMaterialForm(item, false); });
       $('#btnMatDetailDuplicate').addEventListener('click', () => { const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId); closeModal('materialDetailModal'); if (item) openMaterialForm(item, true); });
-      $('#btnMatDetailPrint').addEventListener('click', () => window.print());
+      $('#btnMatDetailPrint').addEventListener('click', () => { if (state.activeMaterialDetailId) openMaterialPdfModal(state.activeMaterialDetailId); });
+      $('#btnPdfSelectAll').addEventListener('click', () => {
+        $$('#materialPdfCheckboxes .mat-pdf-chk:not(:disabled)').forEach(chk => { chk.checked = true; });
+      });
+      $('#btnPdfSelectNone').addEventListener('click', () => {
+        $$('#materialPdfCheckboxes .mat-pdf-chk:not(:disabled)').forEach(chk => { chk.checked = false; });
+      });
+      $('#btnMatPdfPrint').addEventListener('click', printMaterialPdf);
+      $('#btnMatPdfDownload').addEventListener('click', downloadMaterialPdf);
       $('#btnMatDetailDelete').addEventListener('click', () => { if (state.activeMaterialDetailId) { state.pendingDeleteId = state.activeMaterialDetailId; state.pendingDeleteType = 'material'; openModal('confirmModal'); } });
 
       $('#btnConfirmAction').addEventListener('click', () => {
@@ -2223,13 +2513,13 @@
       });
 
       $$('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
-      ['formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'confirmModal', 'photoLightboxModal'].forEach(id => {
+      ['formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'materialPdfModal', 'confirmModal', 'photoLightboxModal'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          ['photoLightboxModal', 'formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'confirmModal'].forEach(closeModal);
+          ['photoLightboxModal', 'materialPdfModal', 'formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'confirmModal'].forEach(closeModal);
         }
       });
 
