@@ -1828,7 +1828,7 @@
                 <span style="color: var(--text-secondary);">Secções preenchidas</span>
                 <span class="font-bold">${filledFields} / 9</span>
               </div>
-              <div class="pt-2.5 border-t flex justify-end gap-2" style="border-color: var(--border-color);" onclick="event.stopPropagation()">
+              <div class="pt-2.5 border-t flex justify-end gap-2" style="border-color: var(--border-color);">
                 <button type="button" data-mat-action="duplicate" data-mat-id="${escapeHTML(m.id)}" class="macos-subtle px-2.5 py-1 rounded-lg text-xs font-medium hover:opacity-80 cursor-pointer">Duplicar</button>
                 <button type="button" data-mat-action="edit" data-mat-id="${escapeHTML(m.id)}" class="macos-subtle px-2.5 py-1 rounded-lg text-xs font-medium hover:opacity-80 cursor-pointer">Editar</button>
               </div>
@@ -2426,10 +2426,16 @@
       $('#recordsGrid').addEventListener('click', (e) => {
         const matBtn = e.target.closest('[data-mat-action]');
         if (matBtn) {
-          const item = state.materialRecords.find(m => m.id === matBtn.dataset.matId);
-          if (!item) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const targetId = String(matBtn.dataset.matId || '').trim();
+          const item = state.materialRecords.find(m => String(m.id || '').trim() === targetId);
+          if (!item) {
+            showToast('Não foi possível localizar o protocolo de material.', 'error');
+            return;
+          }
           if (matBtn.dataset.matAction === 'edit') openMaterialForm(item, false);
-          if (matBtn.dataset.matAction === 'duplicate') openMaterialForm(item, true);
+          else if (matBtn.dataset.matAction === 'duplicate') openMaterialForm(item, true);
           return;
         }
         const matCard = e.target.closest('.material-card');
