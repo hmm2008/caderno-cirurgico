@@ -266,6 +266,7 @@
       gap: 10px;
       justify-content: flex-end;
       margin-top: 8px;
+      flex-wrap: wrap;
     }
 
     /* Record Cards */
@@ -392,6 +393,8 @@
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* Modal Settings */
@@ -412,12 +415,12 @@
       border-radius: var(--radius);
       padding: 20px;
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
 
     .modal h3 {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 1.05rem;
     }
 
@@ -426,6 +429,19 @@
       color: var(--text-secondary);
       margin-bottom: 12px;
       line-height: 1.45;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .recovery-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
     }
   </style>
 </head>
@@ -588,7 +604,18 @@
         <label for="gas-url-input">URL da Web App</label>
         <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
-      <div class="form-actions">
+
+      <hr class="divider" />
+      <p style="margin-bottom:6px;"><strong>Recuperação & Backup</strong></p>
+      <p style="margin-bottom:8px;">Se tinha registos de hábitos médicos numa versão anterior neste navegador, pode recuperá-los ou importar/exportar um ficheiro JSON.</p>
+      <div class="recovery-tools">
+        <button type="button" class="btn-secondary" onclick="recuperarRegistosLocais()">Procurar Registos Antigos</button>
+        <button type="button" class="btn-secondary" onclick="exportarBackup()">Exportar Backup JSON</button>
+        <button type="button" class="btn-secondary" onclick="document.getElementById('import-file').click()">Importar JSON</button>
+        <input type="file" id="import-file" accept=".json" class="hidden" onchange="importarBackup(event)" />
+      </div>
+
+      <div class="form-actions" style="margin-top:16px;">
         <button type="button" class="btn-secondary" onclick="fecharConfig()">Cancelar</button>
         <button type="button" class="btn-primary" onclick="guardarConfig()">Guardar</button>
       </div>
@@ -605,6 +632,44 @@
     let notas = JSON.parse(localStorage.getItem(KEY_NOTAS) || '[]');
     let materiais = JSON.parse(localStorage.getItem(KEY_MATERIAL) || '[]');
     let gasUrl = localStorage.getItem(KEY_GAS_URL) || '';
+
+    // Normaliza registos vindos de versões antigas ou de folhas diferentes
+    function normalizarNota(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const get = (...keys) => {
+        for (const k of keys) {
+          if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== '') {
+            return String(raw[k]).trim();
+          }
+          const lowerMatch = Object.keys(raw).find(rk => rk.toLowerCase() === k.toLowerCase());
+          if (lowerMatch && raw[lowerMatch] !== undefined && raw[lowerMatch] !== null && String(raw[lowerMatch]).trim() !== '') {
+            return String(raw[lowerMatch]).trim();
+          }
+        }
+        return '';
+      };
+
+      const especialidade = get('especialidade', 'Especialidade', 'area');
+      const cirurgia = get('cirurgia', 'Cirurgia', 'procedimento', 'Procedimento', 'titulo');
+      const cirurgiao = get('cirurgiao', 'Cirurgiao', 'medico', 'Medico', 'médico', 'Médico');
+      const habitos = get('habitos_medico', 'Habitos_Medico', 'habitos', 'Habitos', 'hábitos', 'preferencias', 'Preferencias', 'preferências');
+      const procedimento = get('notas_procedimento', 'Notas_Procedimento', 'notas', 'Notas', 'observacoes', 'Observacoes', 'detalhes');
+      const foto = get('foto_url', 'Foto_URL', 'foto', 'imagem', 'url_foto');
+
+      if (!cirurgia && !especialidade && !habitos && !procedimento && !cirurgiao) return null;
+
+      return {
+        tipo: 'notas',
+        id: get('id', 'ID') || ('NOT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        data_atualizacao: get('data_atualizacao', 'Data_Atualizacao', 'data', 'updated_at') || new Date().toISOString(),
+        especialidade: especialidade || 'Geral',
+        cirurgia: cirurgia || 'Sem título',
+        cirurgiao,
+        habitos_medico: habitos,
+        notas_procedimento: procedimento,
+        foto_url: foto
+      };
+    }
 
     // Tema
     const savedTheme = localStorage.getItem(KEY_THEME);
@@ -865,7 +930,7 @@
       }
     }
 
-    // Sincronização Google Sheets
+    // Sincronização Google Sheets (compatível com formato novo e legado)
     function setStatus(msg) {
       document.getElementById('sync-status').textContent = msg;
     }
@@ -889,35 +954,130 @@
       }
     }
 
-    async function sincronizarDoSheets() {
+    async function sincronizarDoSheets(silencioso = false) {
       if (!gasUrl) {
-        abrirConfig();
+        if (!silencioso) abrirConfig();
         return;
       }
       try {
         setStatus('A obter dados...');
         const res = await fetch(gasUrl);
         const data = await res.json();
-        if (data.status === 'ok') {
-          if (Array.isArray(data.notas)) {
-            notas = data.notas;
-            localStorage.setItem(KEY_NOTAS, JSON.stringify(notas));
-          }
-          if (Array.isArray(data.materiais)) {
-            materiais = data.materiais;
-            localStorage.setItem(KEY_MATERIAL, JSON.stringify(materiais));
-          }
-          renderLista();
-          setStatus('Sincronizado com sucesso');
-        } else {
-          setStatus('Erro na resposta do script');
+
+        let notasRecebidas = null;
+        let materiaisRecebidos = null;
+
+        if (Array.isArray(data)) {
+          notasRecebidas = data;
+        } else if (data && typeof data === 'object') {
+          if (Array.isArray(data.notas)) notasRecebidas = data.notas;
+          else if (Array.isArray(data.habitos)) notasRecebidas = data.habitos;
+          else if (Array.isArray(data.records)) notasRecebidas = data.records;
+          else if (Array.isArray(data.dados)) notasRecebidas = data.dados;
+          else if (Array.isArray(data.data)) notasRecebidas = data.data;
+
+          if (Array.isArray(data.materiais)) materiaisRecebidos = data.materiais;
         }
+
+        if (notasRecebidas) {
+          notas = notasRecebidas.map(normalizarNota).filter(Boolean);
+          localStorage.setItem(KEY_NOTAS, JSON.stringify(notas));
+        }
+
+        if (materiaisRecebidos) {
+          materiais = materiaisRecebidos;
+          localStorage.setItem(KEY_MATERIAL, JSON.stringify(materiais));
+        }
+
+        renderLista();
+        setStatus(`Sincronizado (${notas.length} notas, ${materiais.length} materiais)`);
       } catch (err) {
         setStatus('Falha na sincronização (verifique o URL)');
       }
     }
 
-    document.getElementById('btn-sync').addEventListener('click', sincronizarDoSheets);
+    document.getElementById('btn-sync').addEventListener('click', () => sincronizarDoSheets(false));
+
+    // Recuperar registos de chaves antigas no localStorage
+    function recuperarRegistosLocais() {
+      const ignorar = new Set([KEY_NOTAS, KEY_MATERIAL, KEY_GAS_URL, KEY_THEME]);
+      const encontrados = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (ignorar.has(key)) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key));
+          if (Array.isArray(parsed)) {
+            parsed.forEach(item => {
+              const norm = normalizarNota(item);
+              if (norm) encontrados.push(norm);
+            });
+          }
+        } catch (e) {}
+      }
+
+      if (encontrados.length === 0) {
+        alert('Não foram encontrados registos antigos noutras chaves deste navegador.');
+        return;
+      }
+
+      const existingIds = new Set(notas.map(n => n.id));
+      let adicionados = 0;
+      encontrados.forEach(n => {
+        if (!existingIds.has(n.id)) {
+          notas.unshift(n);
+          existingIds.add(n.id);
+          adicionados++;
+        }
+      });
+
+      localStorage.setItem(KEY_NOTAS, JSON.stringify(notas));
+      renderLista();
+      alert(`Recuperados ${adicionados} registos antigos para Notas & Hábitos!`);
+    }
+
+    // Exportar / Importar JSON
+    function exportarBackup() {
+      const payload = JSON.stringify({ notas, materiais }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `caderno-cirurgico-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data)) {
+            const norm = data.map(normalizarNota).filter(Boolean);
+            notas = norm;
+            localStorage.setItem(KEY_NOTAS, JSON.stringify(notas));
+          } else {
+            if (Array.isArray(data.notas)) {
+              notas = data.notas.map(normalizarNota).filter(Boolean);
+              localStorage.setItem(KEY_NOTAS, JSON.stringify(notas));
+            }
+            if (Array.isArray(data.materiais)) {
+              materiais = data.materiais;
+              localStorage.setItem(KEY_MATERIAL, JSON.stringify(materiais));
+            }
+          }
+          renderLista();
+          fecharConfig();
+          alert(`Backup importado! (${notas.length} notas, ${materiais.length} materiais)`);
+        } catch (err) {
+          alert('Ficheiro JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
 
     // Modal Configuração
     function abrirConfig() {
@@ -933,14 +1093,20 @@
       gasUrl = document.getElementById('gas-url-input').value.trim();
       localStorage.setItem(KEY_GAS_URL, gasUrl);
       fecharConfig();
-      setStatus(gasUrl ? 'URL guardado — pronto a sincronizar' : 'Armazenamento local ativo');
+      if (gasUrl) {
+        sincronizarDoSheets(false);
+      } else {
+        setStatus('Armazenamento local ativo');
+      }
     }
 
     document.getElementById('btn-settings').addEventListener('click', abrirConfig);
 
-    // Inicializar
-    if (gasUrl) setStatus('Ligado ao Google Sheets');
+    // Inicializar e sincronizar automaticamente se houver URL
     renderLista();
+    if (gasUrl) {
+      sincronizarDoSheets(true);
+    }
   </script>
 </body>
 </html>
