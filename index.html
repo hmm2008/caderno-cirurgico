@@ -794,19 +794,13 @@
       {
         cirurgiao: 'Dr. André Martins',
         especialidade: 'Ortopedia',
-        habitos: 'Luvas: Biogel nº 7.5 (dupla luva em artroplastias e ligamentoplastias).
-Mesa de instrumentação: Prefere mesa de preparação de enxertos montada à esquerda.
-Equipamentos: Torre artroscópica 4K a 50 mmHg; garrote pneumático sempre com proteção tubular dupla.
-Encerramento: Fio Vicryl 1 para fáscia, Vicryl 2-0 subcutâneo e Monocryl 3-0 intradérmico.',
+        habitos: 'Luvas: Biogel nº 7.5 (dupla luva em artroplastias e ligamentoplastias).\nMesa de instrumentação: Prefere mesa de preparação de enxertos montada à esquerda.\nEquipamentos: Torre artroscópica 4K a 50 mmHg; garrote pneumático sempre com proteção tubular dupla.\nEncerramento: Fio Vicryl 1 para fáscia, Vicryl 2-0 subcutâneo e Monocryl 3-0 intradérmico.',
         atualizacao: '2026-12-05'
       },
       {
         cirurgiao: 'Dra. Sofia Almeida',
         especialidade: 'Cirurgia Geral',
-        habitos: 'Luvas: Nº 6.5 sem pó.
-Bisturi elétrico: Gancho monopolar configurado a 35W corte / 35W coagulação.
-Laparoscopia: Pneumoperitoneu inicial a 12 mmHg; pede sempre ótica de 30° aquecida.
-Encerramento: Trocartes de 10/12mm encerrados com Vicryl 0 (agulha UR-6) na aponevrose.',
+        habitos: 'Luvas: Nº 6.5 sem pó.\nBisturi elétrico: Gancho monopolar configurado a 35W corte / 35W coagulação.\nLaparoscopia: Pneumoperitoneu inicial a 12 mmHg; pede sempre ótica de 30° aquecida.\nEncerramento: Trocartes de 10/12mm encerrados com Vicryl 0 (agulha UR-6) na aponevrose.',
         atualizacao: '2026-12-05'
       }
     ];
@@ -1008,8 +1002,7 @@ Encerramento: Trocartes de 10/12mm encerrados com Vicryl 0 (agulha UR-6) na apon
           const parsed = JSON.parse(mat);
           if (Array.isArray(parsed)) return parsed;
         } catch (_) {
-          return mat.split(/
-|;/).map(s => s.trim()).filter(Boolean).map(nome => ({ nome, qtd: '1', nota: '' }));
+          return mat.split(/\n|;/).map(s => s.trim()).filter(Boolean).map(nome => ({ nome, qtd: '1', nota: '' }));
         }
       }
       return [];
@@ -1793,8 +1786,7 @@ Encerramento: Trocartes de 10/12mm encerrados com Vicryl 0 (agulha UR-6) na apon
       $('#btnAddMaterialRow').addEventListener('click', () => addMaterialRow());
       $('#btnQuickPaste').addEventListener('click', () => {
         const input = $('#quickPasteInput');
-        const items = input.value.split(/[,;
-]/).map(s => s.trim()).filter(Boolean);
+        const items = input.value.split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
         if (!items.length) return;
         const rows = $$('#materialsRowsContainer .material-row');
         if (rows.length === 1 && !rows[0].querySelector('[data-field="nome"]').value.trim()) rows[0].remove();
