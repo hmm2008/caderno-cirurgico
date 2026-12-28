@@ -1011,31 +1011,45 @@
   </div>
 
 
-  <!-- MODAL OPÇÕES DE PDF: MATERIAL POR CIRURGIA -->
-  <div id="materialPdfModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
+  <!-- MODAL OPÇÕES DE PDF: MATERIAL POR CIRURGIA (COM PRÉ-VISUALIZAÇÃO EM TEMPO REAL) -->
+  <div id="materialPdfModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto"
     role="dialog" aria-modal="true" aria-labelledby="materialPdfModalTitle">
-    <div class="macos-card w-full max-w-xl rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+    <div class="macos-card w-full max-w-6xl rounded-2xl overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
         <div>
           <h2 id="materialPdfModalTitle" class="text-base sm:text-lg font-bold">Exportar PDF — Material por Cirurgia</h2>
-          <p class="text-xs" style="color: var(--text-muted);">Escolha as secções que pretende incluir no documento</p>
+          <p class="text-xs" style="color: var(--text-muted);">Selecione as secções à esquerda e veja a pré-visualização da folha A4 em tempo real</p>
         </div>
         <button type="button" data-close-modal="materialPdfModal" class="macos-subtle w-8 h-8 rounded-lg flex items-center justify-center text-sm cursor-pointer" aria-label="Fechar">✕</button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Secções a Incluir</span>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnPdfSelectAll" class="macos-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:opacity-80 cursor-pointer">Selecionar tudo</button>
-            <button type="button" id="btnPdfSelectNone" class="macos-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:opacity-80 cursor-pointer">Limpar</button>
+      <div class="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-0">
+        <!-- Painel Esquerdo: Seleção de Secções -->
+        <div class="lg:col-span-4 p-4 sm:p-5 overflow-y-auto border-b lg:border-b-0 lg:border-r space-y-3" style="border-color: var(--border-color);">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Secções a Incluir</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnPdfSelectAll" class="macos-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:opacity-80 cursor-pointer">Tudo</button>
+              <button type="button" id="btnPdfSelectNone" class="macos-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:opacity-80 cursor-pointer">Limpar</button>
+            </div>
           </div>
+
+          <div id="materialPdfCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
         </div>
 
-        <div id="materialPdfCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <!-- Painel Direito: Pré-visualização da Folha A4 -->
+        <div class="lg:col-span-8 overflow-y-auto p-3 sm:p-5" style="background: var(--bg-subtle);">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Pré-visualização A4</span>
+            <span id="pdfPreviewCount" class="text-[11px] font-medium" style="color: var(--text-muted);">0 secções selecionadas</span>
+          </div>
+          <div id="materialPdfPreviewWrap" class="mx-auto bg-white rounded-xl shadow-lg border border-gray-200 p-4 sm:p-6 overflow-x-auto" style="max-width: 210mm;">
+            <div id="materialPdfPreview"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="macos-subtle px-5 py-3.5 border-t flex flex-wrap items-center justify-end gap-2" style="border-color: var(--border-color);">
+      <div class="macos-subtle px-5 py-3.5 border-t flex flex-wrap items-center justify-end gap-2 shrink-0" style="border-color: var(--border-color);">
         <button type="button" data-close-modal="materialPdfModal" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">Cancelar</button>
         <button type="button" id="btnMatPdfPrint" class="macos-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2016,6 +2030,22 @@
       { key: 'observacoes', label: 'Observações' }
     ];
 
+    function updateMaterialPdfPreview() {
+      const m = state.materialRecords.find(item => item.id === state.activeMaterialDetailId);
+      const previewEl = $('#materialPdfPreview');
+      const countEl = $('#pdfPreviewCount');
+      if (!m || !previewEl) return;
+      const selected = getSelectedPdfSections();
+      if (countEl) {
+        countEl.textContent = `${selected.size} ${selected.size === 1 ? 'secção selecionada' : 'secções selecionadas'}`;
+      }
+      if (selected.size === 0) {
+        previewEl.innerHTML = `<div style="padding:48px 20px;text-align:center;color:#64748b;font-size:13px;">Selecione pelo menos uma secção à esquerda para pré-visualizar o documento PDF.</div>`;
+        return;
+      }
+      previewEl.innerHTML = buildMaterialPdfHTML(m, selected);
+    }
+
     function openMaterialPdfModal(id) {
       const m = state.materialRecords.find(item => item.id === id);
       if (!m) return;
@@ -2036,6 +2066,7 @@
             ${hasContent ? '' : '<span class="text-[10px]" style="color: var(--text-muted);">Vazio</span>'}
           </label>`;
       }).join('');
+      updateMaterialPdfPreview();
       openModal('materialPdfModal');
     }
 
@@ -2430,11 +2461,16 @@
       $('#btnMatDetailEdit').addEventListener('click', () => { const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId); closeModal('materialDetailModal'); if (item) openMaterialForm(item, false); });
       $('#btnMatDetailDuplicate').addEventListener('click', () => { const item = state.materialRecords.find(m => m.id === state.activeMaterialDetailId); closeModal('materialDetailModal'); if (item) openMaterialForm(item, true); });
       $('#btnMatDetailPrint').addEventListener('click', () => { if (state.activeMaterialDetailId) openMaterialPdfModal(state.activeMaterialDetailId); });
+      $('#materialPdfCheckboxes').addEventListener('change', (e) => {
+        if (e.target.classList.contains('mat-pdf-chk')) updateMaterialPdfPreview();
+      });
       $('#btnPdfSelectAll').addEventListener('click', () => {
         $$('#materialPdfCheckboxes .mat-pdf-chk:not(:disabled)').forEach(chk => { chk.checked = true; });
+        updateMaterialPdfPreview();
       });
       $('#btnPdfSelectNone').addEventListener('click', () => {
         $$('#materialPdfCheckboxes .mat-pdf-chk:not(:disabled)').forEach(chk => { chk.checked = false; });
+        updateMaterialPdfPreview();
       });
       $('#btnMatPdfPrint').addEventListener('click', printMaterialPdf);
       $('#btnMatPdfDownload').addEventListener('click', downloadMaterialPdf);
