@@ -260,6 +260,11 @@
     .pdf-print-only { display: none; }
 
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body { background: #fff !important; color: #000 !important; }
       body.printing-material-pdf > *:not(#materialPdfPrintRoot) {
         display: none !important;
       }
@@ -271,25 +276,32 @@
         padding: 0 !important;
         background: #fff !important;
       }
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-    }
-
-    @media print {
-      body { background: #fff !important; color: #000 !important; }
-      aside, header, #mobileBottomNav, #privacyBanner, #filtersSection, #resultsMeta, #recordsGrid, #medicosView, #configView, #toastContainer, .no-print {
+      body:not(.printing-material-pdf) #materialPdfPrintRoot {
         display: none !important;
       }
-      .app-main-wrap { margin-left: 0 !important; }
-      #detailModal, #materialDetailModal {
+      body:not(.printing-material-pdf) aside,
+      body:not(.printing-material-pdf) header,
+      body:not(.printing-material-pdf) #mobileBottomNav,
+      body:not(.printing-material-pdf) #privacyBanner,
+      body:not(.printing-material-pdf) #filtersSection,
+      body:not(.printing-material-pdf) #resultsMeta,
+      body:not(.printing-material-pdf) #recordsGrid,
+      body:not(.printing-material-pdf) #medicosView,
+      body:not(.printing-material-pdf) #configView,
+      body:not(.printing-material-pdf) #toastContainer,
+      body:not(.printing-material-pdf) .no-print {
+        display: none !important;
+      }
+      body:not(.printing-material-pdf) .app-main-wrap { margin-left: 0 !important; }
+      body:not(.printing-material-pdf) #detailModal,
+      body:not(.printing-material-pdf) #materialDetailModal {
         position: static !important;
         display: block !important;
         background: transparent !important;
         padding: 0 !important;
       }
-      #detailDialog, #materialDetailDialog {
+      body:not(.printing-material-pdf) #detailDialog,
+      body:not(.printing-material-pdf) #materialDetailDialog {
         max-width: 100% !important;
         max-height: none !important;
         box-shadow: none !important;
@@ -1023,7 +1035,7 @@
         <button type="button" data-close-modal="materialPdfModal" class="macos-subtle w-8 h-8 rounded-lg flex items-center justify-center text-sm cursor-pointer" aria-label="Fechar">✕</button>
       </div>
 
-      <div class="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-0">
+      <div class="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-0">
         <!-- Painel Esquerdo: Seleção de Secções -->
         <div class="lg:col-span-4 p-4 sm:p-5 overflow-y-auto border-b lg:border-b-0 lg:border-r space-y-3" style="border-color: var(--border-color);">
           <div class="flex items-center justify-between gap-2">
@@ -1039,9 +1051,16 @@
 
         <!-- Painel Direito: Pré-visualização da Folha A4 -->
         <div class="lg:col-span-8 overflow-y-auto p-3 sm:p-5" style="background: var(--bg-subtle);">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Pré-visualização A4</span>
-            <span id="pdfPreviewCount" class="text-[11px] font-medium" style="color: var(--text-muted);">0 secções selecionadas</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Pré-visualização A4</span>
+              <span id="pdfPreviewCount" class="text-[11px] font-medium" style="color: var(--text-muted);">0 secções selecionadas</span>
+            </div>
+            <div class="flex items-center gap-1" role="group" aria-label="Escala da pré-visualização PDF">
+              <button type="button" data-pdf-zoom="fit" class="pdf-zoom-btn macos-card px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer">Ajustar</button>
+              <button type="button" data-pdf-zoom="0.75" class="pdf-zoom-btn macos-subtle px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">75%</button>
+              <button type="button" data-pdf-zoom="1" class="pdf-zoom-btn macos-subtle px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">100%</button>
+            </div>
           </div>
           <div id="materialPdfPreviewWrap" class="mx-auto bg-white rounded-xl shadow-lg border border-gray-200 p-4 sm:p-6 overflow-x-auto" style="max-width: 210mm;">
             <div id="materialPdfPreview"></div>
@@ -1146,7 +1165,12 @@
       activeDetailId: null,
       activeMaterialDetailId: null,
       pendingDeleteId: null,
-      pendingDeleteType: 'cirurgias'
+      pendingDeleteType: 'cirurgias',
+      viewFilters: {
+        cirurgias: { q: '', hospital: '', specialty: '', surgeon: '', sort: 'date-desc' },
+        material: { q: '', hospital: '', specialty: '', surgeon: '', sort: 'date-desc' }
+      },
+      pdfZoom: 'fit'
     };
 
     const $ = (sel) => document.querySelector(sel);
@@ -1293,8 +1317,30 @@
       }
     }
 
+    function saveCurrentViewFilters() {
+      if (state.activeNav === 'cirurgias' || state.activeNav === 'material') {
+        state.viewFilters[state.activeNav] = {
+          q: $('#searchInput').value,
+          hospital: $('#filterHospital').value,
+          specialty: $('#filterSpecialty').value,
+          surgeon: $('#filterSurgeon').value,
+          sort: $('#sortSelect').value
+        };
+      }
+    }
+    function restoreViewFilters(view) {
+      const f = state.viewFilters[view] || { q: '', hospital: '', specialty: '', surgeon: '', sort: 'date-desc' };
+      $('#searchInput').value = f.q;
+      $('#filterHospital').value = f.hospital;
+      $('#filterSpecialty').value = f.specialty;
+      $('#filterSurgeon').value = f.surgeon;
+      $('#sortSelect').value = f.sort;
+    }
+
     function switchNav(view) {
+      saveCurrentViewFilters();
       state.activeNav = view;
+      if (view === 'cirurgias' || view === 'material') restoreViewFilters(view);
       $$('[data-nav]').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === view));
       $('#listView').classList.add('hidden');
       $('#medicosView').classList.add('hidden');
@@ -1362,11 +1408,28 @@
       try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records)); }
       catch (_) { showToast('Aviso: limite de memória local atingido (reduza o nº de fotos).', 'error'); }
     }
-    function saveLocalMaterial() { try { localStorage.setItem(STORAGE_KEYS.MATERIAL, JSON.stringify(state.materialRecords)); } catch (_) {} }
-    function saveLocalHabits() { try { localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.surgeonHabits)); } catch (_) {} }
+    function saveLocalMaterial() {
+      try { localStorage.setItem(STORAGE_KEYS.MATERIAL, JSON.stringify(state.materialRecords)); }
+      catch (_) { showToast('Aviso: limite de memória local atingido ao guardar materiais.', 'error'); }
+    }
+    function saveLocalHabits() {
+      try { localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.surgeonHabits)); }
+      catch (_) { showToast('Aviso: limite de memória local atingido ao guardar hábitos.', 'error'); }
+    }
     function saveSyncQueue() { try { localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue)); } catch (_) {} }
 
     function enqueueSync(type, data) {
+      const entityKey = (opType, opData) => {
+        if (!opData) return '';
+        if (opType === 'upsertRecord' || opType === 'deleteRecord') return `record:${opData.id || ''}`;
+        if (opType === 'upsertMaterial' || opType === 'deleteMaterial') return `material:${opData.id || ''}`;
+        if (opType === 'upsertHabit' || opType === 'deleteHabit') return `habit:${normalizeKey(opData.cirurgiao)}`;
+        return '';
+      };
+      const key = entityKey(type, data);
+      if (key) {
+        state.syncQueue = state.syncQueue.filter(op => entityKey(op.type, op.data) !== key);
+      }
       state.syncQueue.push({ opId: generateId('OP'), type, data, timestamp: nowISO() });
       saveSyncQueue();
       setSyncStatus(state.scriptUrl ? 'syncing' : 'local', state.scriptUrl ? 'Pendente...' : 'Modo Local');
@@ -2030,20 +2093,49 @@
       { key: 'observacoes', label: 'Observações' }
     ];
 
+    function applyPdfPreviewZoom() {
+      const wrap = $('#materialPdfPreviewWrap');
+      if (!wrap) return;
+      const z = state.pdfZoom;
+      if (z === 'fit') {
+        wrap.style.transform = '';
+        wrap.style.transformOrigin = 'top center';
+        wrap.style.width = '100%';
+      } else {
+        const scale = Number(z) || 1;
+        wrap.style.transform = `scale(${scale})`;
+        wrap.style.transformOrigin = 'top center';
+        wrap.style.width = '210mm';
+      }
+      $$('.pdf-zoom-btn').forEach(btn => {
+        const active = btn.dataset.pdfZoom === String(z);
+        btn.classList.toggle('macos-card', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('macos-subtle', !active);
+        btn.classList.toggle('font-medium', !active);
+      });
+    }
+
     function updateMaterialPdfPreview() {
       const m = state.materialRecords.find(item => item.id === state.activeMaterialDetailId);
       const previewEl = $('#materialPdfPreview');
       const countEl = $('#pdfPreviewCount');
       if (!m || !previewEl) return;
       const selected = getSelectedPdfSections();
-      if (countEl) {
-        countEl.textContent = `${selected.size} ${selected.size === 1 ? 'secção selecionada' : 'secções selecionadas'}`;
-      }
       if (selected.size === 0) {
+        if (countEl) countEl.textContent = '0 secções selecionadas';
         previewEl.innerHTML = `<div style="padding:48px 20px;text-align:center;color:#64748b;font-size:13px;">Selecione pelo menos uma secção à esquerda para pré-visualizar o documento PDF.</div>`;
         return;
       }
       previewEl.innerHTML = buildMaterialPdfHTML(m, selected);
+      applyPdfPreviewZoom();
+      requestAnimationFrame(() => {
+        const h = previewEl.scrollHeight;
+        const estPages = Math.max(1, Math.ceil(h / 1040));
+        if (countEl) {
+          countEl.textContent = `${selected.size} ${selected.size === 1 ? 'secção' : 'secções'} • ~${estPages} ${estPages === 1 ? 'página A4' : 'páginas A4'}`;
+        }
+      });
     }
 
     function openMaterialPdfModal(id) {
@@ -2136,7 +2228,7 @@
               </div>
               <h1 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;color:#0f172a;line-height:1.25;">${escapeHTML(m.cirurgia || 'Cirurgia')}</h1>
             </div>
-            <div style="text-align:right;shrink:0;">
+            <div style="text-align:right;flex-shrink:0;">
               <div style="font-size:10px;font-weight:700;color:#0f172a;">Caderno Cirúrgico</div>
               <div style="font-size:9px;color:#64748b;margin-top:2px;">Bloco Operatório</div>
             </div>
@@ -2354,6 +2446,20 @@
         const card = e.target.closest('.record-card');
         if (card) openDetailModal(card.dataset.id);
       });
+      $('#recordsGrid').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const matCard = e.target.closest('.material-card');
+        if (matCard && e.target === matCard) {
+          e.preventDefault();
+          openMaterialDetailModal(matCard.dataset.matId);
+          return;
+        }
+        const card = e.target.closest('.record-card');
+        if (card && e.target === card) {
+          e.preventDefault();
+          openDetailModal(card.dataset.id);
+        }
+      });
 
       $('#fieldSurgeon').addEventListener('input', syncSurgeonHabitsFieldInForm);
       $('#fieldSurgeon').addEventListener('change', syncSurgeonHabitsFieldInForm);
@@ -2472,6 +2578,10 @@
         $$('#materialPdfCheckboxes .mat-pdf-chk:not(:disabled)').forEach(chk => { chk.checked = false; });
         updateMaterialPdfPreview();
       });
+      $$('.pdf-zoom-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.pdfZoom = btn.dataset.pdfZoom;
+        applyPdfPreviewZoom();
+      }));
       $('#btnMatPdfPrint').addEventListener('click', printMaterialPdf);
       $('#btnMatPdfDownload').addEventListener('click', downloadMaterialPdf);
       $('#btnMatDetailDelete').addEventListener('click', () => { if (state.activeMaterialDetailId) { state.pendingDeleteId = state.activeMaterialDetailId; state.pendingDeleteType = 'material'; openModal('confirmModal'); } });
@@ -2537,11 +2647,20 @@
             const importedRecords = Array.isArray(parsed) ? parsed : parsed.records;
             if (!Array.isArray(importedRecords)) throw new Error();
             state.records = importedRecords.map(r => ({ ...r, id: r.id || generateId('REC'), materiais: normalizeMaterials(r.materiais), fotos: normalizePhotos(r.fotos) }));
-            if (Array.isArray(parsed.materialRecords)) { state.materialRecords = parsed.materialRecords; saveLocalMaterial(); }
+            if (Array.isArray(parsed.materialRecords)) {
+              state.materialRecords = parsed.materialRecords.map(m => ({
+                ...m,
+                id: m.id || generateId('MAT'),
+                dataRegisto: m.dataRegisto || todayISO(),
+                especialidade: String(m.especialidade || '').trim(),
+                cirurgia: String(m.cirurgia || '').trim()
+              }));
+              saveLocalMaterial();
+            }
             if (Array.isArray(parsed.surgeonHabits)) { state.surgeonHabits = parsed.surgeonHabits; saveLocalHabits(); }
             mergeSpecialtiesList(Array.isArray(parsed.specialties) ? parsed.specialties : []);
             saveLocalRecords(); refreshUI();
-            showToast(`${state.records.length} registos importados.`, 'success');
+            showToast(`Importado: ${state.records.length} registos, ${state.materialRecords.length} materiais, ${state.surgeonHabits.length} médicos.`, 'success');
           } catch (_) { showToast('Ficheiro JSON inválido.', 'error'); }
         };
         reader.readAsText(file);
