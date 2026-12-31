@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Caderno Cirúrgico — Registo Técnico de Bloco</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: ['selector', '[data-theme="dark"]'] };</script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1202,7 +1203,7 @@
     function generateId(prefix = 'REC') {
       return prefix + '-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     }
-    function todayISO() { return new Date().toISOString().split('T')[0]; }
+    function todayISO() { return new Date().toLocaleDateString('sv-SE'); }
     function nowISO() { return new Date().toISOString(); }
     function formatDatePT(iso) {
       if (!iso) return '—';
@@ -1282,10 +1283,7 @@
     }
 
     function stripHTML(raw) {
-      if (!raw) return '';
-      const div = document.createElement('div');
-      div.innerHTML = String(raw);
-      return (div.textContent || div.innerText || '').trim();
+      return raw ? new DOMParser().parseFromString(String(raw), 'text/html').body.textContent.trim() : '';
     }
 
     function setRichValue(id, value) {
@@ -1542,7 +1540,7 @@
       }
       setSyncStatus('syncing', 'A testar...');
       try {
-        const res = await fetch(`${url}?action=ping`, { method: 'GET', redirect: 'follow' });
+        const res = await cloudFetch(`${url}?action=ping`, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
         if (!data.ok && data.status !== 'ok') throw new Error(data.error || 'Resposta inválida');
         box.textContent = 'Ligação ao Google Sheets confirmada! A sincronizar dados...';
@@ -1555,50 +1553,75 @@
       }
     }
 
-    async function syncWithCloud(silent = false) {
-      if (!state.scriptUrl) {
-        setSyncStatus('local', 'Modo Local');
-        if (!silent) showToast('Configure o URL do Apps Script nas Configurações.');
-        return;
+    async function cloudFetch(url, opts = {}) {
+      let token = localStorage.getItem('cc_token');
+      if (!token) {
+        token = (prompt('Código de acesso (o TOKEN do Apps Script):') || '').trim();
+        localStorage.setItem('cc_token', token);
       }
+      if (opts.method === 'POST') opts = { ...opts, body: JSON.stringify({ ...JSON.parse(opts.body), token }) };
+      else url += (String(url).includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+      const res = await fetch(url, opts);
+      res.clone().json().then(d => { if (d.error === 'Código de acesso inválido') localStorage.removeItem('cc_token'); }).catch(() => {});
+      return res;
+    }
+
+    const itemKey = (type, d) => /Habit$/.test(type) ? 'h:' + normalizeKey(d.cirurgiao) : d.id;
+
+    async function syncWithCloud(silent = false) {
+      if (!state.scriptUrl) { setSyncStatus('local', 'Modo Local'); return; }
       if (state.isSyncing) return;
       state.isSyncing = true;
       setSyncStatus('syncing', 'A sincronizar...');
+      let again = false;
       try {
-        let remote;
-        if (state.syncQueue.length > 0) {
-          const ops = [...state.syncQueue];
-          const res = await fetch(state.scriptUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'batchSync', operations: ops })
-          });
-          remote = await res.json();
-          if (!remote.ok) throw new Error(remote.error || 'Erro no batchSync');
-          state.syncQueue = [];
-          saveSyncQueue();
-        } else {
-          const res = await fetch(`${state.scriptUrl}?action=getAll`, { method: 'GET', redirect: 'follow' });
-          remote = await res.json();
-          if (!remote.ok) throw new Error(remote.error || 'Erro ao ler dados');
-        }
-        if (Array.isArray(remote.records)) {
-          state.records = remote.records.map(r => ({ ...r, materiais: normalizeMaterials(r.materiais), fotos: normalizePhotos(r.fotos) }));
-          saveLocalRecords();
-        }
-        if (Array.isArray(remote.surgeonHabits)) { state.surgeonHabits = remote.surgeonHabits; saveLocalHabits(); }
-        if (Array.isArray(remote.materialRecords)) { state.materialRecords = remote.materialRecords; saveLocalMaterial(); }
-        mergeSpecialtiesList();
+        // Itens locais que a nuvem desconhece (primeira ligação, importação) são enviados
+        const knownKey = 'cc_known:' + state.scriptUrl;
+        const known = new Set(JSON.parse(localStorage.getItem(knownKey) || '[]'));
+        const queued = new Set(state.syncQueue.map(o => itemKey(o.type, o.data)));
+        const add = (type, data) => {
+          const k = itemKey(type, data);
+          if (!known.has(k) && !queued.has(k)) state.syncQueue.push({ opId: generateId('OP'), type, data });
+        };
+        state.records.filter(r => r.id !== 'REC-DEMO-01').forEach(r => add('upsertRecord', r));
+        state.materialRecords.forEach(m => add('upsertMaterial', m));
+        state.surgeonHabits.filter(h => h.habitos !== DEMO_SURGEON_HABITS[0].habitos).forEach(h => add('upsertHabit', h));
+        saveSyncQueue();
+
+        const ops = [...state.syncQueue];
+        const res = ops.length
+          ? await cloudFetch(state.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'batchSync', operations: ops }) })
+          : await cloudFetch(state.scriptUrl + '?action=getAll');
+        const remote = await res.json();
+        if (!remote.ok) throw new Error(remote.error);
+
+        const sent = new Set(ops.map(o => o.opId));
+        state.syncQueue = state.syncQueue.filter(o => !sent.has(o.opId));
+        saveSyncQueue();
+        // Houve alterações durante o envio: não substituir os dados locais, repetir
+        if (state.syncQueue.length) { again = true; return; }
+
+        state.records = remote.records.map(r => ({ ...r, materiais: normalizeMaterials(r.materiais), fotos: normalizePhotos(r.fotos) }));
+        state.materialRecords = remote.materialRecords;
+        state.surgeonHabits = remote.surgeonHabits;
+        saveLocalRecords(); saveLocalMaterial(); saveLocalHabits();
+        localStorage.setItem(knownKey, JSON.stringify([
+          ...remote.records.map(r => r.id), ...remote.materialRecords.map(m => m.id),
+          ...remote.surgeonHabits.map(h => itemKey('upsertHabit', h))
+        ]));
+        mergeSpecialtiesList(state.specialties);
         state.lastSync = nowISO();
         localStorage.setItem(STORAGE_KEYS.LAST_SYNC, state.lastSync);
         setSyncStatus('synced', 'Sincronizado');
         refreshUI();
         if (!silent) showToast('Sincronizado com o Google Sheets.', 'success');
       } catch (err) {
-        setSyncStatus('error', 'Erro Rede (Local)');
-        if (!silent) showToast('Falha na ligação ao Google Sheets. Alterações mantidas em fila local.', 'error');
-      } finally { state.isSyncing = false; }
+        setSyncStatus('error', 'Erro (Local)');
+        if (!silent) showToast('Falha na sincronização: ' + err.message, 'error');
+      } finally {
+        state.isSyncing = false;
+        if (again) setTimeout(() => syncWithCloud(silent), 0);
+      }
     }
 
     async function forcePushAllToCloud() {
@@ -2043,7 +2066,8 @@
       const existing = findSurgeonHabit(surgeonName);
       const statusEl = $('#surgeonHabitStatus');
       if (existing) { $('#fieldSurgeonHabits').value = existing.habitos; statusEl.textContent = 'Perfil carregado'; }
-      else { statusEl.textContent = surgeonName.trim() ? 'Novo perfil de médico' : ''; }
+      else { if (statusEl.textContent === 'Perfil carregado') $('#fieldSurgeonHabits').value = '';
+        statusEl.textContent = surgeonName.trim() ? 'Novo perfil de médico' : ''; }
     }
 
     function openRecordForm(record = null, isDuplicate = false) {
@@ -2771,6 +2795,7 @@
         const delBtn = e.target.closest('[data-habit-del]');
         if (delBtn) {
           const name = delBtn.dataset.habitDel;
+          if (!confirm(`Remover os hábitos de ${name}?`)) return;
           upsertSurgeonHabit(name, '', '', true);
           renderSurgeonHabitsList();
           populateFilterOptions();
@@ -2779,13 +2804,14 @@
       });
 
       $('#btnResetDemoData').addEventListener('click', () => {
+        if (!confirm('Substituir os registos deste aparelho pelos exemplos?')) return;
         state.records = [...DEMO_RECORDS]; state.surgeonHabits = [...DEMO_SURGEON_HABITS];
         mergeSpecialtiesList([]); saveLocalRecords(); saveLocalHabits(); refreshUI();
         showToast('Exemplos clínicos repostos.', 'success');
       });
       $('#btnExportJson').addEventListener('click', exportJSON);
       $('#btnExportCsv').addEventListener('click', exportCSV);
-      $('#btnTriggerImport').addEventListener('click', () => $('#importJsonFile').click());
+      $('#btnTriggerImport').addEventListener('click', () => { if (confirm('A importação substitui os dados deste aparelho. Continuar?')) $('#importJsonFile').click(); });
       $('#importJsonFile').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -2819,10 +2845,12 @@
       $$('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
       ['formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'materialPdfModal', 'confirmModal', 'photoLightboxModal'].forEach(id => {
         const el = document.getElementById(id);
-        el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
+        el.addEventListener('click', (e) => { if (e.target === el && !['formModal', 'materialFormModal'].includes(id)) closeModal(id); });
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          const editing = ['formModal', 'materialFormModal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+          if (editing && !confirm('Fechar e perder o que não foi guardado?')) return;
           ['photoLightboxModal', 'materialPdfModal', 'formModal', 'materialFormModal', 'detailModal', 'materialDetailModal', 'confirmModal'].forEach(closeModal);
           return;
         }
