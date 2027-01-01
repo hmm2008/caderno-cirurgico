@@ -310,6 +310,130 @@
       }
     }
   </style>
+<script>
+/* Caderno Cirúrgico — ecrã de entrada. Carregar no <head> do index.html. */
+(() => {
+  const URL_KEY = 'caderno_cirurgico_gas_url_v1';
+  const TOKEN_KEY = 'cc_token';
+  const getToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || '';
+  const clearToken = () => { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); };
+  const nativeFetch = window.fetch.bind(window);
+
+  // Todos os pedidos à Apps Script seguem por POST, com o token no corpo (nunca no URL)
+  window.fetch = async (input, opts = {}) => {
+    const url = String(input && input.url || input);
+    if (!url.startsWith('https://script.google.com/')) return nativeFetch(input, opts);
+    const body = opts.body ? JSON.parse(opts.body) : { action: new URL(url).searchParams.get('action') };
+    const res = await nativeFetch(url.split('?')[0], post({ ...body, token: getToken() }));
+    const data = await res.clone().json().catch(() => ({}));
+    if (data.error === 'TOKEN_INVALIDO') { clearToken(); show('A sessão expirou. Introduza o token.'); }
+    return res;
+  };
+
+  function post(body) {
+    return { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) };
+  }
+
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (_) { return []; } };
+
+  const css = `
+  #ccAuth{position:fixed;inset:0;z-index:100;display:flex;overflow:auto;padding:24px;background:var(--bg-app);color:var(--text-primary)}
+  #ccAuth form{margin:auto;width:100%;max-width:360px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:24px;padding:36px 30px;box-shadow:var(--shadow-hover)}
+  #ccAuth .logo{width:48px;height:48px;margin:0 auto 18px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;font-size:28px;line-height:1}
+  #ccAuth h1{font-size:20px;font-weight:700;letter-spacing:-.02em;text-align:center;margin:0}
+  #ccAuth .sub{font-size:13px;color:var(--text-muted);text-align:center;margin:4px 0 26px}
+  #ccAuth label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin:0 0 14px}
+  #ccAuth input[type=password],#ccAuth input[type=url]{display:block;width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);font-size:16px;font-weight:400}
+  #ccAuth input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  #ccAuth details{margin-bottom:16px;font-size:12px;color:var(--text-muted)}
+  #ccAuth summary{cursor:pointer;margin-bottom:12px}
+  #ccAuth button{width:100%;border:0;border-radius:12px;padding:12px;font-weight:600;font-size:14px;cursor:pointer;background:var(--accent);color:#fff}
+  #ccAuth button:disabled{opacity:.6}
+  #ccAuth .cancel{background:transparent;color:var(--text-muted);margin-top:6px}
+  #ccAuth .msg{min-height:18px;margin:12px 0 0;font-size:12px;text-align:center;color:#dc2626}`;
+
+  function lock(on) {
+    [...document.body.children].forEach(el => { if (el.id !== 'ccAuth') el.inert = on; });
+  }
+
+  function show(message = '', canCancel = false) {
+    if (!document.body || document.getElementById('ccAuth')) return;
+    const el = document.createElement('div');
+    el.id = 'ccAuth';
+    el.innerHTML = `
+      <form>
+        <div class="logo" aria-hidden="true">+</div>
+        <h1>Caderno Cirúrgico</h1>
+        <p class="sub">Introduza o seu token de acesso</p>
+        <label>Token<input type="password" name="token" required autocomplete="current-password"></label>
+        <details>
+          <summary>Ligação à folha de cálculo</summary>
+          <label>URL da Web App (Apps Script)<input type="url" name="url" placeholder="https://script.google.com/…/exec"></label>
+          <label>Link da folha (opcional, para alterar)<input type="url" name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+        </details>
+        <label><input type="checkbox" name="keep"> Manter sessão neste dispositivo</label>
+        <button type="submit">Entrar</button>
+        ${canCancel ? '<button type="button" class="cancel">Cancelar</button>' : ''}
+        <p class="msg" role="alert"></p>
+      </form>`;
+    document.body.appendChild(el);
+    lock(true);
+
+    const f = el.querySelector('form');
+    const msg = el.querySelector('.msg');
+    msg.textContent = message;
+    f.url.value = localStorage.getItem(URL_KEY) || '';
+    f.token.value = canCancel ? getToken() : '';
+    f.keep.checked = !!localStorage.getItem(TOKEN_KEY);
+    el.querySelector('details').open = !f.url.value || canCancel;
+    const cancel = el.querySelector('.cancel');
+    if (cancel) cancel.onclick = () => { el.remove(); lock(false); };
+
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const url = f.url.value.trim();
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+        el.querySelector('details').open = true;
+        msg.textContent = 'Indique o URL da Web App, terminado em /exec.';
+        return;
+      }
+      const btn = f.querySelector('[type=submit]');
+      btn.disabled = true; btn.textContent = 'A verificar…'; msg.textContent = '';
+      try {
+        const token = f.token.value.trim();
+        const res = await nativeFetch(url, post({ action: 'login', token, sheetUrl: f.sheet.value.trim() }));
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error === 'TOKEN_INVALIDO' ? 'Token incorreto.' : data.error);
+        if (!data.counts) throw new Error('A Web App ainda usa a versão antiga do código.');
+        clearToken();
+        (f.keep.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+        localStorage.setItem(URL_KEY, url);
+        // Folha nova: esquecer o que já foi enviado, para os dados locais não se perderem
+        if (f.sheet.value.trim()) localStorage.removeItem('cc_known:' + url);
+        location.reload();
+      } catch (err) {
+        msg.textContent = err.message === 'Failed to fetch' ? 'Sem ligação. Verifique a rede e o URL.' : err.message;
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+    };
+    f.token.focus();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
+    const config = document.getElementById('configView');
+    config.insertAdjacentHTML('afterbegin', `<div class="flex flex-wrap gap-2">
+      <button type="button" id="ccEdit" class="macos-card px-3.5 py-2 rounded-xl text-sm font-medium">Ligação à folha</button>
+      <button type="button" id="ccLogout" class="macos-card px-3.5 py-2 rounded-xl text-sm font-medium">Terminar sessão</button></div>`);
+    document.getElementById('ccEdit').onclick = () => show('', true);
+    document.getElementById('ccLogout').onclick = () => { clearToken(); location.reload(); };
+    if (!getToken()) show();
+  });
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
 </head>
 <body class="min-h-screen antialiased">
 
@@ -609,7 +733,7 @@
               <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
                 class="macos-input w-full px-3 py-2.5 rounded-xl text-sm" />
               <p class="text-xs mt-1.5" style="color: var(--text-muted);">
-                Cole o URL terminado em <code>/exec</code> da sua folha de cálculo (usando o novo ficheiro <code>Codigo_caderno_cirurgico_v4.gs</code>). Deixe vazio para modo exclusivamente local.
+                Cole o URL terminado em <code>/exec</code> da sua folha de cálculo (usando o novo ficheiro <code>Codigo.gs</code>). Deixe vazio para modo exclusivamente local.
               </p>
             </div>
 
@@ -1553,18 +1677,8 @@
       }
     }
 
-    async function cloudFetch(url, opts = {}) {
-      let token = localStorage.getItem('cc_token');
-      if (!token) {
-        token = (prompt('Código de acesso (o TOKEN do Apps Script):') || '').trim();
-        localStorage.setItem('cc_token', token);
-      }
-      if (opts.method === 'POST') opts = { ...opts, body: JSON.stringify({ ...JSON.parse(opts.body), token }) };
-      else url += (String(url).includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
-      const res = await fetch(url, opts);
-      res.clone().json().then(d => { if (d.error === 'Código de acesso inválido') localStorage.removeItem('cc_token'); }).catch(() => {});
-      return res;
-    }
+    // O token e o formato do pedido são tratados pelo ecrã de entrada (no <head>)
+    const cloudFetch = (url, opts) => fetch(url, opts);
 
     const itemKey = (type, d) => /Habit$/.test(type) ? 'h:' + normalizeKey(d.cirurgiao) : d.id;
 
@@ -2873,5 +2987,151 @@
       });
     });
   </script>
+<style>
+@media print{#detailBody [data-tab]{display:block!important}}
+#ccFull{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--bg-app);padding:16px 16px 48px;font-size:18px}
+#ccFull>div{max-width:720px;margin:auto}
+#ccFull section{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-top:12px}
+#ccFull h3{font-weight:700;margin-bottom:8px}
+#ccFull label{display:flex;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--border-color)}
+#ccFull input{width:26px;height:26px;flex:none}
+#ccFull input:checked+span{text-decoration:line-through;opacity:.5}
+.cc-btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-card);font-size:14px;font-weight:600}
+@media(max-width:640px){
+#filtersSection:not(.open)>div:not(:first-child){display:none}
+.record-card>p,.record-card>.macos-subtle,.record-card>.flex-wrap{display:none}
+.record-card{padding:14px!important;gap:8px!important}
+#detailModal button,#formModal button,#recordsGrid button{min-height:44px}
+}
+@media(min-width:641px){#ccFilters{display:none}}
+</style>
+<script>
+(() => {
+const VERSION = '5.0';
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const today = () => new Date().toLocaleDateString('sv');
+const hoje = () => { const h = get('cc_today', {}); return h.date === today() ? h.ids : []; };
+const rec = id => state.records.find(r => r.id === id);
+const protocol = r => {
+  const same = state.materialRecords.filter(m => normalizeKey(m.cirurgia) === normalizeKey(r.cirurgia));
+  return same.find(m => normalizeKey(m.cirurgiao) === normalizeKey(r.cirurgiao)) || same.find(m => !m.cirurgiao);
+};
+const protocolHTML = r => {
+  const m = protocol(r); if (!m) return '';
+  return [['Anestesia','anestesia'],['Posicionamento','posicionamento'],['Instrumental','instrumental'],['Armazém','materialArmazem'],['Esterilização','materialEsterilizacao'],['Implantes','implantes'],['Fios','fiosSutura'],['Penso','penso'],['Observações','observacoes']].map(([l, k]) => matSectionBlock(l, m[k])).join('');
+};
+const check = (key, name, extra = '') => `<label><input type="checkbox" data-k="${escapeHTML(key)}" data-n="${escapeHTML(name)}" ${get('cc_prep', {})[key]?.includes(name) ? 'checked' : ''}><span>${escapeHTML(name)}${extra}</span></label>`;
+
+let wake;
+const keepAwake = async () => { try { wake = await navigator.wakeLock.request('screen'); } catch (_) {} };
+const close = () => { document.getElementById('ccFull')?.remove(); wake?.release(); };
+function full(title, html, resetKeys, redraw) {
+  close();
+  const el = document.createElement('div'); el.id = 'ccFull';
+  el.innerHTML = `<div><div class="flex gap-2 items-center justify-between"><h2 class="font-bold text-xl">${escapeHTML(title)}</h2><button class="cc-btn" data-x>Fechar</button></div>${html}<button class="cc-btn mt-4" data-new>Nova preparação</button></div>`;
+  el.onclick = e => {
+    if (e.target.closest('[data-x]')) close();
+    if (e.target.closest('[data-new]') && confirm('Limpar todos os vistos?')) { const p = get('cc_prep', {}); resetKeys.forEach(k => delete p[k]); put('cc_prep', p); redraw(); }
+    const out = e.target.closest('[data-out]');
+    if (out) { put('cc_today', { date: today(), ids: hoje().filter(i => i !== out.dataset.out) }); redraw(); }
+  };
+  document.body.appendChild(el); keepAwake();
+}
+document.addEventListener('change', e => {
+  const c = e.target; if (!c.dataset?.k) return;
+  const p = get('cc_prep', {}), s = new Set(p[c.dataset.k]);
+  c.checked ? s.add(c.dataset.n) : s.delete(c.dataset.n);
+  p[c.dataset.k] = [...s]; put('cc_prep', p);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('ccFull')) keepAwake(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+function prepare(id) {
+  const r = rec(id); if (!r) return close();
+  const h = findSurgeonHabit(r.cirurgiao);
+  const box = (t, v) => v ? `<section><h3>${t}</h3><p class="whitespace-pre-wrap">${escapeHTML(v)}</p></section>` : '';
+  full(r.cirurgia, box('Posicionamento', r.posicionamento) + box(escapeHTML(r.cirurgiao), h?.habitos) +
+    `<section><h3>Material</h3>${(r.materiais || []).map(m => check(r.id, m.nome, ` × ${escapeHTML(m.qtd || '1')} ${escapeHTML(m.nota || '')}`)).join('') || 'Sem material.'}</section>` +
+    box('Notas', r.notas) + protocolHTML(r), [r.id], () => prepare(id));
+}
+
+function showToday() {
+  const list = hoje().map(rec).filter(Boolean), sum = new Map();
+  list.forEach(r => (r.materiais || []).forEach(m => {
+    const k = m.nome + (m.nota ? ' · ' + m.nota : ''), n = parseFloat(m.qtd) || 1;
+    sum.set(k, (sum.get(k) || 0) + n);
+  }));
+  const key = 'dia:' + today();
+  full('Cirurgias de hoje', list.length ? `<section>${list.map(r => `<div class="flex justify-between gap-2 py-1"><span>${escapeHTML(r.cirurgia)} · ${escapeHTML(r.cirurgiao)}</span><button class="cc-btn" data-out="${escapeHTML(r.id)}">Retirar</button></div>`).join('')}</section><section><h3>Material total</h3>${[...sum].map(([k, n]) => check(key, k, ` × ${n}`)).join('')}</section>` : '<section>Abra um registo e toque em "+ Hoje".</section>', [key], showToday);
+}
+
+function strip() {
+  const el = document.getElementById('ccStrip'); if (!el) return;
+  const fav = get('cc_fav', []), ids = [...new Set([...fav, ...get('cc_recent', [])])].filter(rec).slice(0, 8);
+  el.innerHTML = `<button class="cc-btn" data-today>Hoje (${hoje().filter(rec).length})</button><button class="cc-btn" id="ccFilters">Filtros</button>` +
+    ids.map(i => `<button class="cc-btn" data-open="${escapeHTML(i)}">${fav.includes(i) ? '★ ' : ''}${escapeHTML(rec(i).cirurgia)}</button>`).join('');
+  el.classList.toggle('hidden', state.activeNav !== 'cirurgias');
+}
+
+const baseRender = renderCards;
+renderCards = () => { baseRender(); strip(); };
+
+const baseDetail = openDetailModal;
+openDetailModal = id => {
+  baseDetail(id);
+  const r = rec(id); if (!r) return;
+  put('cc_recent', [id, ...get('cc_recent', []).filter(i => i !== id)].slice(0, 5));
+  const body = $('#detailBody');
+  body.querySelectorAll('.prep-check').forEach(c => {
+    const name = r.materiais[c.dataset.idx].nome;
+    c.dataset.k = id; c.dataset.n = name;
+    if (get('cc_prep', {})[id]?.includes(name)) { c.checked = true; c.dispatchEvent(new Event('change')); }
+  });
+  const parts = [...body.children].map(el => {
+    const t = el.querySelector('h4')?.textContent || '';
+    el.dataset.tab = /Fotografias/.test(t) ? 'Fotos' : /Resumo|Notas/.test(t) ? 'Técnica' : 'Preparação';
+    return el;
+  });
+  const show = tab => {
+    parts.forEach(el => el.classList.toggle('hidden', el.dataset.tab !== tab));
+    [...nav.children].forEach(b => b.style.background = b.textContent === tab ? 'var(--accent-soft)' : '');
+  };
+  const nav = document.createElement('div'); nav.className = 'flex gap-2';
+  ['Preparação', 'Técnica', 'Fotos'].forEach(t => { const b = document.createElement('button'); b.className = 'cc-btn flex-1'; b.textContent = t; b.onclick = () => show(t); nav.appendChild(b); });
+  body.prepend(nav); show('Preparação');
+  $('#ccFav').textContent = get('cc_fav', []).includes(id) ? '★ Favorito' : '☆ Favorito';
+  strip();
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('#btnResetDemoData')?.remove();
+  $('#filtersSection').insertAdjacentHTML('beforebegin', '<div id="ccStrip" class="flex gap-2 overflow-x-auto mb-3 whitespace-nowrap"></div>');
+  $('#ccStrip').onclick = e => {
+    if (e.target.closest('[data-today]')) showToday();
+    if (e.target.id === 'ccFilters') $('#filtersSection').classList.toggle('open');
+    const o = e.target.closest('[data-open]'); if (o) openDetailModal(o.dataset.open);
+  };
+  $('#btnDetailEdit').insertAdjacentHTML('beforebegin', '<button class="cc-btn" id="ccPrep">Modo Preparação</button><button class="cc-btn" id="ccFav"></button><button class="cc-btn" id="ccAdd">+ Hoje</button>');
+  $('#ccPrep').onclick = () => { closeModal('detailModal'); prepare(state.activeDetailId); };
+  $('#ccAdd').onclick = () => { put('cc_today', { date: today(), ids: [...new Set([...hoje(), state.activeDetailId])] }); strip(); showToast('Adicionado a hoje.', 'success'); };
+  $('#ccFav').onclick = () => {
+    const id = state.activeDetailId, f = get('cc_fav', []), on = !f.includes(id);
+    put('cc_fav', on ? [...f, id] : f.filter(i => i !== id));
+    $('#ccFav').textContent = on ? '★ Favorito' : '☆ Favorito'; strip();
+  };
+  $('#surgeonHabitsList').addEventListener('click', e => {
+    const b = e.target.closest('[data-habit-del]');
+    if (b && !confirm(`Remover os hábitos de ${b.dataset.habitDel}?`)) e.stopImmediatePropagation();
+  }, true);
+  $('#formPhotosGrid').insertAdjacentHTML('beforebegin', '<p class="text-xs mb-2">Sem pulseiras, etiquetas ou monitores com dados de doentes.</p>');
+  $('#configView').insertAdjacentHTML('beforeend', `<p class="text-xs text-center">Caderno Cirúrgico · versão ${VERSION}</p>`);
+  $('#desktopSidebar p').textContent += ' · v' + VERSION;
+  document.head.insertAdjacentHTML('beforeend', `<style>#ccAuth form::after{content:'v${VERSION}';display:block;text-align:center;font-size:11px;opacity:.6}</style>`);
+  strip();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+});
+})();
+</script>
 </body>
 </html>
