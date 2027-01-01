@@ -323,6 +323,15 @@
   window.fetch = async (input, opts = {}) => {
     const url = String(input && input.url || input);
     if (!url.startsWith('https://script.google.com/')) return nativeFetch(input, opts);
+    if (localStorage.getItem('cc_legacy') === url.split('?')[0]) {
+      let u = url, o = opts;
+      if (o.body) o = { ...o, body: JSON.stringify({ ...JSON.parse(o.body), token: getToken() }) };
+      else u += (u.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(getToken());
+      const r = await nativeFetch(u, o);
+      const d = await r.clone().json().catch(() => ({}));
+      if (d.error === 'Código de acesso inválido') { clearToken(); show('Introduza novamente o token.'); }
+      return r;
+    }
     const body = opts.body ? JSON.parse(opts.body) : { action: new URL(url).searchParams.get('action') };
     const res = await nativeFetch(url.split('?')[0], post({ ...body, token: getToken() }));
     const data = await res.clone().json().catch(() => ({}));
@@ -402,10 +411,21 @@
       try {
         const token = f.token.value.trim();
         const res = await nativeFetch(url, post({ action: 'login', token, sheetUrl: f.sheet.value.trim() }));
-        const data = await res.json();
+        let data = await res.json();
+        let legacy = false;
+        if (!data.ok && /desconhecida/i.test(data.error)) {
+          if (f.sheet.value.trim()) throw new Error('Este Apps Script não permite mudar a folha. Apague o link da folha, ou publique o Codigo.gs.');
+          const ler = async t => (await nativeFetch(url + '?action=getAll&token=' + encodeURIComponent(t))).json();
+          const old = await ler(token);
+          if (old.error === 'Código de acesso inválido') throw new Error('Token incorreto.');
+          if (![old.records, old.surgeonHabits, old.materialRecords].every(Array.isArray)) throw new Error('A Web App tem um código antigo. Publique o Codigo.gs como Nova versão.');
+          if ((await ler('teste-' + Date.now())).ok) alert('Atenção: esta Web App não verifica o token. Publique o Codigo.gs para proteger a folha.');
+          legacy = true; data = { ok: true, counts: {} };
+        }
         if (!data.ok) throw new Error(data.error === 'TOKEN_INVALIDO' ? 'Token incorreto.' : data.error);
         if (!data.counts) throw new Error('A Web App ainda usa a versão antiga do código.');
         clearToken();
+        legacy ? localStorage.setItem('cc_legacy', url) : localStorage.removeItem('cc_legacy');
         (f.keep.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
         localStorage.setItem(URL_KEY, url);
         // Folha nova: esquecer o que já foi enviado, para os dados locais não se perderem
@@ -3007,7 +3027,7 @@
 </style>
 <script>
 (() => {
-const VERSION = '5.0';
+const VERSION = '5.1';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
 const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const today = () => new Date().toLocaleDateString('sv');
