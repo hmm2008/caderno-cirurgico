@@ -347,3 +347,15 @@ header{padding-top:env(safe-area-inset-top)}
 .cc-btn,.mobile-nav-btn{min-height:44px}
 }
 @media(min-width:1536px){#recordsGrid.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.max-w-7xl{max-width:96rem}}
+
+@media screen and (min-width:1024px){
+html,body{height:100%;overflow:hidden}
+#desktopSidebar{position:fixed!important;top:0;bottom:0;left:0}
+.app-main-wrap{height:100vh;height:100dvh;min-height:0!important;overflow-y:auto}
+.app-main-wrap>*{flex-shrink:0}
+#desktopSidebar #btnSidebarTheme,#desktopSidebar #sidebarSyncBadge,#desktopSidebar #ccLockSide{justify-content:flex-start;gap:12px;padding-left:14px;padding-right:14px}
+#desktopSidebar>div:first-child .min-w-0{flex:1}
+.cc-min #desktopSidebar>div:first-child{flex-direction:column}
+.cc-min #desktopSidebar #btnSidebarTheme,.cc-min #desktopSidebar #sidebarSyncBadge,.cc-min #desktopSidebar #ccLockSide{justify-content:center;padding-left:0;padding-right:0}
+.cc-min #desktopSidebar>div{padding-left:8px;padding-right:8px}
+}

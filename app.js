@@ -1751,7 +1751,7 @@
 ;
 
 (() => {
-const VERSION = '7.1';
+const VERSION = '7.2';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
 const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const today = () => new Date().toLocaleDateString('sv');
@@ -1902,13 +1902,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ex
 
 document.addEventListener('DOMContentLoaded', () => {
   const icon = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-  $('#desktopSidebar nav').insertAdjacentHTML('beforeend', `<button type="button" class="nav-item" id="ccLockSide" title="Bloquear">${icon}<span>Bloquear</span></button><button type="button" class="nav-item" id="ccMin" title="Recolher ou expandir menu"><b class="w-4 text-center">⇔</b><span>Recolher menu</span></button>`);
+  $('#btnSidebarTheme').insertAdjacentHTML('afterend', `<button type="button" class="nav-item" id="ccLockSide" title="Bloquear">${icon}<span>Bloquear</span></button>`);
+  $('#desktopSidebar > div').insertAdjacentHTML('beforeend', '<button type="button" id="ccMin" class="macos-subtle rounded-lg w-8 h-8 shrink-0" title="Recolher ou expandir menu" aria-label="Recolher ou expandir menu"></button>');
   $('#btnNewRecord').insertAdjacentHTML('beforebegin', `<button type="button" id="ccLockTop" class="lg:hidden macos-card p-2 rounded-xl" aria-label="Bloquear">${icon}</button>`);
   $('#ccLockSide').onclick = $('#ccLockTop').onclick = lockNow;
   $$('#desktopSidebar [data-nav]').forEach(b => b.title = b.querySelector('span').textContent);
   const root = document.documentElement;
   root.classList.toggle('cc-min', localStorage.getItem('cc_min') === '1');
-  $('#ccMin').onclick = () => localStorage.setItem('cc_min', root.classList.toggle('cc-min') ? '1' : '0');
+  const arrow = () => $('#ccMin').textContent = root.classList.contains('cc-min') ? '»' : '«';
+  $('#ccMin').onclick = () => { localStorage.setItem('cc_min', root.classList.toggle('cc-min') ? '1' : '0'); arrow(); };
+  arrow();
   $('#configView').insertAdjacentHTML('afterbegin', `<label class="block text-sm font-medium">Bloquear após inatividade
     <select id="ccIdle" class="macos-input rounded-lg px-2 py-1 ml-2">${[1, 2, 5, 10, 15, 30].map(n => `<option value="${n}">${n} min</option>`).join('')}</select></label>`);
   $('#ccIdle').value = minutes();
@@ -2250,4 +2253,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === '/') { e.preventDefault(); $('#searchInput').focus(); }
     if (e.key.toLowerCase() === 'n') { e.preventDefault(); $('#btnNewRecord:not(.hidden)')?.click(); }
   });
+})();
+
+;
+(() => {
+  // no computador quem faz scroll é a área de conteúdo, não a janela
+  const toTop = window.scrollTo.bind(window);
+  window.scrollTo = (...a) => { toTop(...a); document.querySelector('.app-main-wrap')?.scrollTo?.(...a); };
+  // editar médico e hábitos a partir do detalhe do registo
+  const base = openDetailModal;
+  openDetailModal = id => {
+    base(id);
+    const r = state.records.find(x => x.id === id); if (!r) return;
+    const box = $('#detailBody .bg-indigo-500\\/10') || $('#detailBody [data-tab="Preparação"]');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cc-btn mt-3'; b.textContent = 'Editar médico e hábitos';
+    b.onclick = () => {
+      const h = findSurgeonHabit(r.cirurgiao);
+      closeModal('detailModal'); switchNav('medicos');
+      $('#habitSurgeonName').value = r.cirurgiao;
+      $('#habitSurgeonSpecialty').value = h?.especialidade || r.especialidade || '';
+      $('#habitSurgeonText').value = h?.habitos || '';
+      $('#habitSurgeonText').focus();
+    };
+    box?.appendChild(b);
+  };
 })();
