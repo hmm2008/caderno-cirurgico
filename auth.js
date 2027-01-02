@@ -1,4 +1,3 @@
-tailwind.config = { darkMode: ['selector', '[data-theme="dark"]'] };
 ;
 
 /* Caderno Cirúrgico — ecrã de entrada. Carregar no <head> do index.html. */
@@ -71,29 +70,29 @@ tailwind.config = { darkMode: ['selector', '[data-theme="dark"]'] };
     const f = el.querySelector('form');
     const msg = el.querySelector('.msg');
     msg.textContent = message;
-    f.url.value = localStorage.getItem(URL_KEY) || '';
-    f.token.value = canCancel ? getToken() : '';
-    el.querySelector('details').open = !f.url.value || canCancel;
-    el.querySelector('[data-eye]').onclick = e => { f.token.type = f.token.type === 'password' ? 'text' : 'password'; e.target.textContent = f.token.type === 'password' ? 'Ver' : 'Ocultar'; };
-    el.querySelector('[data-paste]').onclick = async () => { try { f.url.value = (await navigator.clipboard.readText()).trim(); } catch (_) { f.url.focus(); msg.textContent = 'Cole o link manualmente no campo.'; } };
+    f.elements.url.value = localStorage.getItem(URL_KEY) || '';
+    f.elements.token.value = canCancel ? getToken() : '';
+    el.querySelector('details').open = !f.elements.url.value || canCancel;
+    el.querySelector('[data-eye]').onclick = e => { f.elements.token.type = f.elements.token.type === 'password' ? 'text' : 'password'; e.target.textContent = f.elements.token.type === 'password' ? 'Ver' : 'Ocultar'; };
+    el.querySelector('[data-paste]').onclick = async () => { try { f.elements.url.value = (await navigator.clipboard.readText()).trim(); } catch (_) { f.elements.url.focus(); msg.textContent = 'Cole o link manualmente no campo.'; } };
     const cancel = el.querySelector('.cancel');
     if (cancel) cancel.onclick = () => { el.remove(); lock(false); };
 
     f.onsubmit = async (e) => {
       e.preventDefault();
-      const url = f.url.value.trim();
+      const url = f.elements.url.value.trim();
       if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
         el.querySelector('details').open = true;
         msg.textContent = 'Indique o URL da Web App, terminado em /exec.';
         return;
       }
       // mesmo link e token: desbloqueia sem rede
-      if (!canCancel && !f.sheet.value.trim() && getToken() && f.token.value.trim() === getToken() && url === localStorage.getItem(URL_KEY)) { el.remove(); lock(false); window.ccUnlocked?.(); return; }
+      if (!canCancel && !f.elements.sheet.value.trim() && getToken() && f.elements.token.value.trim() === getToken() && url === localStorage.getItem(URL_KEY)) { el.remove(); lock(false); window.ccUnlocked?.(); return; }
       const btn = f.querySelector('[type=submit]');
       btn.disabled = true; btn.textContent = 'A verificar…'; msg.textContent = '';
       try {
-        const token = f.token.value.trim();
-        const res = await nativeFetch(url, post({ action: 'login', token, sheetUrl: f.sheet.value.trim() }));
+        const token = f.elements.token.value.trim();
+        const res = await nativeFetch(url, post({ action: 'login', token, sheetUrl: f.elements.sheet.value.trim() }));
         let data = await res.json();
         if (!data.ok) throw new Error(data.error === 'TOKEN_INVALIDO' ? 'Token incorreto.' : data.error);
         if (!data.counts) throw new Error('A Web App ainda usa a versão antiga do código.');
@@ -102,14 +101,14 @@ tailwind.config = { darkMode: ['selector', '[data-theme="dark"]'] };
         sessionStorage.setItem('cc_fresh', '1');
         localStorage.setItem(URL_KEY, url);
         // Folha nova: esquecer o que já foi enviado, para os dados locais não se perderem
-        if (f.sheet.value.trim()) localStorage.removeItem('cc_known:' + url);
+        if (f.elements.sheet.value.trim()) localStorage.removeItem('cc_known:' + url);
         location.reload();
       } catch (err) {
         msg.textContent = err.message === 'Failed to fetch' ? 'Sem ligação. Verifique a rede e o URL.' : err.message;
         btn.disabled = false; btn.textContent = 'Entrar';
       }
     };
-    f.token.focus();
+    f.elements.token.focus();
   }
   window.ccShow = show;
 

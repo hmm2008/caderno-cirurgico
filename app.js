@@ -1746,7 +1746,7 @@
 ;
 
 (() => {
-const VERSION = '7.0';
+const VERSION = '7.0.1';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
 const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const today = () => new Date().toLocaleDateString('sv');
