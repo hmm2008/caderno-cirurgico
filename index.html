@@ -380,7 +380,6 @@
           <label>URL da Web App (Apps Script)<input type="url" name="url" placeholder="https://script.google.com/…/exec"></label>
           <label>Link da folha (opcional, para alterar)<input type="url" name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
         </details>
-        <label><input type="checkbox" name="keep"> Manter sessão neste dispositivo</label>
         <button type="submit">Entrar</button>
         ${canCancel ? '<button type="button" class="cancel">Cancelar</button>' : ''}
         <p class="msg" role="alert"></p>
@@ -393,7 +392,6 @@
     msg.textContent = message;
     f.url.value = localStorage.getItem(URL_KEY) || '';
     f.token.value = canCancel ? getToken() : '';
-    f.keep.checked = !!localStorage.getItem(TOKEN_KEY);
     el.querySelector('details').open = !f.url.value || canCancel;
     const cancel = el.querySelector('.cancel');
     if (cancel) cancel.onclick = () => { el.remove(); lock(false); };
@@ -426,7 +424,8 @@
         if (!data.counts) throw new Error('A Web App ainda usa a versão antiga do código.');
         clearToken();
         legacy ? localStorage.setItem('cc_legacy', url) : localStorage.removeItem('cc_legacy');
-        (f.keep.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+        localStorage.setItem(TOKEN_KEY, token);
+        sessionStorage.setItem('cc_fresh', '1');
         localStorage.setItem(URL_KEY, url);
         // Folha nova: esquecer o que já foi enviado, para os dados locais não se perderem
         if (f.sheet.value.trim()) localStorage.removeItem('cc_known:' + url);
@@ -3027,7 +3026,7 @@
 </style>
 <script>
 (() => {
-const VERSION = '5.1';
+const VERSION = '5.2';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
 const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const today = () => new Date().toLocaleDateString('sv');
@@ -3150,6 +3149,69 @@ document.addEventListener('DOMContentLoaded', () => {
   document.head.insertAdjacentHTML('beforeend', `<style>#ccAuth form::after{content:'v${VERSION}';display:block;text-align:center;font-size:11px;opacity:.6}</style>`);
   strip();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+});
+})();
+</script>
+<style>
+#ccLock{position:fixed;inset:0;z-index:200;display:flex;padding:24px;background:var(--bg-app);color:var(--text-primary)}
+#ccLock form{margin:auto;width:100%;max-width:340px;text-align:center;background:var(--bg-card);border:1px solid var(--border-color);border-radius:24px;padding:32px 28px;box-shadow:var(--shadow-hover)}
+#ccLock input{width:100%;margin:18px 0 12px;padding:12px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);font-size:16px}
+#ccLock button{width:100%;padding:12px;border-radius:12px;font-weight:600;font-size:14px}
+@media(min-width:1024px){
+.cc-min{--sidebar-w:76px}
+.cc-min #desktopSidebar .nav-item span,.cc-min #desktopSidebar h1,.cc-min #desktopSidebar p,.cc-min #desktopSidebar h1+p,.cc-min #sidebarSyncText,.cc-min #sidebarThemeLabel,.cc-min .cc-label{display:none}
+.cc-min #desktopSidebar .nav-item,.cc-min #sidebarSyncBadge{justify-content:center}
+.cc-min #desktopSidebar>div:first-child{justify-content:center;padding-left:0;padding-right:0}
+}
+</style>
+<script>
+(() => {
+const token = () => localStorage.getItem('cc_token') || sessionStorage.getItem('cc_token') || '';
+const minutes = () => Number(localStorage.getItem('cc_idle')) || 5;
+let last = Date.now();
+function lockNow() {
+  if (!token() || document.getElementById('ccLock') || (document.getElementById('ccAuth') && !document.querySelector('#ccAuth .cancel'))) return;
+  document.activeElement?.blur();
+  const others = [...document.body.children].map(el => [el, el.inert]);
+  others.forEach(([el]) => el.inert = true);
+  const el = document.createElement('div'); el.id = 'ccLock';
+  el.innerHTML = `<form><h1 class="font-bold text-xl">Caderno Cirúrgico</h1><p class="text-sm mt-1">Introduza o token para entrar</p>
+    <input type="password" autocomplete="current-password" aria-label="Token" required>
+    <button type="submit" class="bg-blue-600 text-white">Desbloquear</button>
+    <button type="button" class="mt-2">Usar outro token ou ligação</button>
+    <p class="text-xs mt-2 text-red-600" role="alert"></p></form>`;
+  document.body.appendChild(el);
+  const input = el.querySelector('input');
+  el.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    if (input.value.trim() !== token()) { el.querySelector('[role=alert]').textContent = 'Token incorreto.'; input.value = ''; return; }
+    el.remove(); others.forEach(([n, v]) => n.inert = v); last = Date.now();
+  };
+  el.querySelector('[type=button]').onclick = () => { localStorage.removeItem('cc_token'); sessionStorage.removeItem('cc_token'); location.reload(); };
+  input.focus();
+}
+const expired = () => Date.now() - last > minutes() * 60000;
+const touch = e => { if (expired()) { lockNow(); } last = Date.now(); };
+['pointerdown', 'keydown', 'input', 'scroll', 'pointermove'].forEach(t => document.addEventListener(t, touch, true));
+setInterval(() => { if (expired()) lockNow(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && expired()) lockNow(); });
+
+document.addEventListener('DOMContentLoaded', () => {
+  const icon = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  $('#desktopSidebar nav').insertAdjacentHTML('beforeend', `<button type="button" class="nav-item" id="ccLockSide" title="Bloquear">${icon}<span>Bloquear</span></button><button type="button" class="nav-item" id="ccMin" title="Recolher ou expandir menu"><b class="w-4 text-center">⇔</b><span>Recolher menu</span></button>`);
+  $('#btnNewRecord').insertAdjacentHTML('beforebegin', `<button type="button" id="ccLockTop" class="lg:hidden macos-card p-2 rounded-xl" aria-label="Bloquear">${icon}</button>`);
+  $('#ccLockSide').onclick = $('#ccLockTop').onclick = lockNow;
+  $$('#desktopSidebar [data-nav]').forEach(b => b.title = b.querySelector('span').textContent);
+  const root = document.documentElement;
+  root.classList.toggle('cc-min', localStorage.getItem('cc_min') === '1');
+  $('#ccMin').onclick = () => localStorage.setItem('cc_min', root.classList.toggle('cc-min') ? '1' : '0');
+  $('#configView').insertAdjacentHTML('afterbegin', `<label class="block text-sm font-medium">Bloquear após inatividade
+    <select id="ccIdle" class="macos-input rounded-lg px-2 py-1 ml-2">${[1, 2, 5, 10, 15, 30].map(n => `<option value="${n}">${n} min</option>`).join('')}</select></label>`);
+  $('#ccIdle').value = minutes();
+  $('#ccIdle').onchange = e => localStorage.setItem('cc_idle', e.target.value);
+  // pede o token em cada abertura, exceto logo após um login bem-sucedido
+  if (sessionStorage.getItem('cc_fresh')) sessionStorage.removeItem('cc_fresh');
+  else lockNow();
 });
 })();
 </script>
