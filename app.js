@@ -518,7 +518,8 @@
           const img = new Image();
           img.onload = () => {
             let width = img.width, height = img.height;
-            if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+            const f = Math.min(1, maxWidth / Math.max(width, height)); // limita também fotos ao alto
+            width = Math.round(width * f); height = Math.round(height * f);
             const canvas = document.createElement('canvas');
             canvas.width = width; canvas.height = height;
             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
@@ -1347,11 +1348,11 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
     function exportJSON() {
-      const backup = { exportedAt: nowISO(), records: state.records, materialRecords: state.materialRecords, surgeonHabits: state.surgeonHabits, specialties: state.specialties };
+      const backup = { exportedAt: nowISO(), records: state.records, materialRecords: state.materialRecords, surgeonHabits: state.surgeonHabits, specialties: state.specialties, device: Object.fromEntries(['cc_lib', 'cc_hist', 'cc_trash', 'cc_fav', 'cc_prep'].map(k => [k, localStorage.getItem(k)])) };
       downloadBlob(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }), `caderno-cirurgico-${todayISO()}.json`);
       showToast('Cópia de segurança JSON exportada.');
     }
@@ -1705,6 +1706,10 @@
             if (Array.isArray(parsed.surgeonHabits)) { state.surgeonHabits = parsed.surgeonHabits; saveLocalHabits(); }
             mergeSpecialtiesList(Array.isArray(parsed.specialties) ? parsed.specialties : []);
             saveLocalRecords(); refreshUI();
+            Object.entries(parsed.device || {}).forEach(([k, v]) => { if (k.startsWith('cc_') && k !== 'cc_token' && v) localStorage.setItem(k, v); });
+            // sem isto, a sincronização seguinte anulava o que foi importado
+            localStorage.removeItem('cc_known:' + state.scriptUrl);
+            syncWithCloud(true);
             showToast(`Importado: ${state.records.length} registos, ${state.materialRecords.length} materiais, ${state.surgeonHabits.length} médicos.`, 'success');
           } catch (_) { showToast('Ficheiro JSON inválido.', 'error'); }
         };
@@ -1746,7 +1751,7 @@
 ;
 
 (() => {
-const VERSION = '7.0.1';
+const VERSION = '7.1';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
 const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const today = () => new Date().toLocaleDateString('sv');
@@ -1917,7 +1922,7 @@ document.addEventListener('DOMContentLoaded', () => {
 ;
 
 (() => {
-const V = '5.4', ls = localStorage;
+const V = '7.1', ls = localStorage;
 const pref = (k, d) => ls.getItem('cc_p_' + k) ?? d;
 const small = innerWidth < 641 ? '0' : '1';
 const root = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)');
@@ -2231,4 +2236,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   setTimeout(openHash, 0);
 });
+})();
+
+;
+(() => {
+  // só aceitar imagens embebidas (dados vindos da folha ou de importação)
+  const np = normalizePhotos;
+  normalizePhotos = p => np(p).filter(x => /^data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+$/.test(x && x.dataUrl));
+  // atalhos no computador: / pesquisa, N novo
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+    if (document.querySelector('#ccAuth,#ccX,#ccFull,[role=dialog].flex')) return;
+    if (e.key === '/') { e.preventDefault(); $('#searchInput').focus(); }
+    if (e.key.toLowerCase() === 'n') { e.preventDefault(); $('#btnNewRecord:not(.hidden)')?.click(); }
+  });
 })();
